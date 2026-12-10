@@ -5,7 +5,7 @@ payouts, commit-reveal fairness and verification of finished games. Players
 don't have to trust the server: every finished game carries what is needed to
 recompute it.
 
-**Status:** Coinflip is complete. HiLo is in progress.
+**Status:** Coinflip and HiLo are complete.
 
 > **Note:** the assignment titles the single-step game *Dice*, but its rules
 > are heads or tails. It is implemented as **Coinflip**, the game the rules
@@ -39,6 +39,48 @@ coinflip::verify(&record, &bet, Side::Heads)?;
 Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
+A HiLo round takes the same bet, then one action at a time:
+
+```rust
+use honoroll_games::hilo::{self, Action, Prediction, Status};
+use honoroll_games::{Amount, Bet, Limits, ServerSeed};
+
+let seed = ServerSeed::generate()?;
+let bet = Bet {
+    commitment: seed.commitment(),
+    client_seed: "f3Kq9-x2Lm".parse()?,
+    wager: Amount::new(10_000),
+};
+
+// Server: validate the bet and deal the first card.
+let limits = Limits::new(Amount::new(10_000), Amount::new(1_000_000), Amount::new(10_000_000))?;
+let mut round = hilo::start(seed, bet.clone(), limits)?;
+
+// Player: predict the likelier side and cash out if it wins. The server
+// applies each action, and the player keeps what they sent.
+let prediction = if round.current_card().rank.value() <= 7 {
+    Prediction::Higher
+} else {
+    Prediction::Lower
+};
+let quote = round.quote(prediction)?; // what a win would pay
+let mut sent = Vec::new();
+for action in [Action::Predict(prediction), Action::CashOut] {
+    if round.status() == Status::Open {
+        round.act(action)?;
+        sent.push(action);
+    }
+}
+assert!(round.payout() == Some(Amount::ZERO) || round.payout() == Some(quote.payout));
+
+// Server: the finished round reveals its seed in the record.
+let record = round.into_record().map_err(|_| "the round is still open")?;
+
+// Player: check the round against what they sent.
+hilo::verify(&record, &bet, &sent)?;
+Ok::<(), Box<dyn std::error::Error>>(())
+```
+
 ## Rules
 
 **Coinflip.** The player wagers on heads or tails. The win probability is 1/2
@@ -52,6 +94,31 @@ and the house edge 1%, so the multiplier is `(1 − 0.01) / (1/2) = 1.98`.
   player's favour.
 - In the API, `coinflip::ODDS` gives the win probability (`win_probability()`)
   and the multiplier (`multiplier()`), derived from `coinflip::HOUSE_EDGE_BPS`.
+
+**HiLo.** A round starts with a card face up. Every card is an independent
+draw from all 52 cards, with replacement, and cards compare by rank only, aces
+low. On each card the player can:
+
+* **predict higher or lower**: it wins if the next rank is strictly higher (or
+  lower). With `w` of the 13 ranks winning, its multiplier is
+  `(1 − 0.015) / (w/13) = 12.805 / w`, from `1.06708333` (`w = 12`) to
+  `12.805` (`w = 1`). A win multiplies the round's multiplier; a wrong
+  prediction, **a tie included**, loses the round. Lower on an ace and higher
+  on a king are rejected.
+* **skip**: draw the next card, with the multiplier unchanged. At most 52 per
+  round.
+* **cash out**: take `floor(wager × multiplier)`, stake included. Allowed at
+  any time, also before the first win, when it returns the wager.
+
+- The **house edge** is 1.5% on every prediction: playing for `k` wins
+  returns `0.985^k` of the wager on average. The multiplier is rounded down
+  after each win.
+- **Bet validation** is that of Coinflip, with the cap checked against one win
+  with `w = 6` (`2.13416666×`), which every card allows. During the round, a
+  prediction whose win would pay above `max_payout` is rejected; cashing out is
+  always possible.
+- In the API, `round.quote(prediction)` gives a prediction's odds, multiplier
+  and payout before it is made.
 
 ## How fairness works
 
@@ -70,8 +137,9 @@ is [`docs/FAIRNESS.md`](docs/FAIRNESS.md).
 
 ## Verify a game
 
-In Rust: `coinflip::verify(&record, &sent_bet, sent_pick)`. It returns the
-first failing check as a `VerifyError`.
+In Rust: `coinflip::verify(&record, &sent_bet, sent_pick)` and
+`hilo::verify(&record, &sent_bet, &sent_actions)`. Each returns the first
+failing check as a `VerifyError`.
 
 By hand, with the record's `server_seed` and `client_seed` (here, the example
 of the specification):
@@ -90,6 +158,14 @@ printf 'coinflip:%s:0:0' "$CLIENT_SEED" \
 # 18df8b3cedd1bd8b67597e0c1f32f86ebd6602cf446f34bfce7dd76371a6079a
 # (some OpenSSL versions prefix it with "SHA2-256(stdin)= ")
 # The first byte, 0x18, is even: heads.
+
+# HiLo: card k is the first byte below 208 of the HMAC of "hilo:<client
+# seed>:k:<counter>", for counter 0, 1, ... Card 0:
+printf 'hilo:%s:0:0' "$CLIENT_SEED" \
+  | openssl dgst -sha256 -mac HMAC -macopt hexkey:"$SERVER_SEED"
+# 4186cd606ca6187b7afe7f54e6d7d468ffc59c8f352a631df78d5f817c5bd062
+# 0x41 = 65, and 65 mod 52 = 13: rank 13 mod 13 + 1 = 1 (an ace) of suit
+# "CDHS"[13 div 13] = D. The ace of diamonds, written AD.
 ```
 
 ## Design decisions
@@ -105,6 +181,9 @@ The most important:
   playing and revealing consume it. A service that keeps the raw seed bytes
   must keep them single-use itself.
 - **Integer money with fixed-point multipliers**, always rounded down.
+- **HiLo, where the assignment is silent:** a tie loses, the 1.5% edge applies
+  to every prediction, a round can cash out before its first win (at 1×, an
+  extension of the assignment), and it skips at most 52 cards.
 - **Strict parsing:** with the `serde` feature, a record that breaks the JSON
   format of `docs/FAIRNESS.md` §10.1 fails to parse: an array instead of an
   object, missing, unknown or repeated fields, bad hex or client seed, invalid
@@ -119,7 +198,9 @@ The most important:
 | `fairness` | Server seeds, commitments, client seeds, the HMAC byte stream and the unbiased sampler. The only module with cryptography. |
 | `money` | `Amount`, the fixed-point `Multiplier`, and `Odds`, the one pricing rule. The only module that multiplies amounts. |
 | `bet` | The player's `Bet` and the house `Limits`. |
+| `card` | `Card`, `Rank` and `Suit`, and their text form (`QH`). |
 | `coinflip` | Rules, `play`, `CoinflipRecord` and `verify`. |
+| `hilo` | Rules, `start`, the `HiLoRound` being played, `HiLoRecord` and `verify`. |
 
 Feature `serde`: (de)serialization of bets and records in the JSON format of
 the specification. Deserialization rejects malformed records; `verify` checks
@@ -136,10 +217,11 @@ cargo test --all-features
 - Known-answer vectors in `tests/vectors/v1.json`, generated by an independent
   implementation of the specification (`tests/reference/gen_vectors.py`,
   Python standard library only). CI checks that it reproduces them. They cover
-  valid records, each verification failure (also two at a time, to pin the
-  order of the checks) and records that must fail to parse, some given as raw
-  JSON text.
-- Property tests over random seeds, wagers, picks and limits.
+  HiLo's card draws, valid records of both games, each verification failure
+  (also two at a time, to pin the order of the checks) and records that must
+  fail to parse, some given as raw JSON text.
+- Property tests over random seeds, wagers, limits, picks and HiLo actions,
+  against the rules written out again in the tests.
 
 ## Out of scope
 
