@@ -27,6 +27,11 @@ pub enum HexError {
     InvalidDigit,
 }
 
+/// A string is not a card written as in `docs/FAIRNESS.md` §9.1, such as `QH`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+#[error("expected a card such as \"QH\": a rank from A23456789TJQK, then a suit from CDHS")]
+pub struct CardError;
+
 /// The operating system's random number generator failed.
 #[derive(Debug, Error)]
 #[error("the operating system's random number generator failed: {0}")]

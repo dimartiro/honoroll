@@ -1,6 +1,7 @@
 #![doc = include_str!("../README.md")]
 
 mod bet;
+mod card;
 pub mod coinflip;
 #[cfg(feature = "serde")]
 mod de;
@@ -9,7 +10,10 @@ mod fairness;
 mod money;
 
 pub use bet::{Bet, BetRejected, Limits};
-pub use error::{BetError, ClientSeedError, EntropyError, HexError, LimitsError, VerifyError};
+pub use card::{Card, Rank, Suit};
+pub use error::{
+    BetError, CardError, ClientSeedError, EntropyError, HexError, LimitsError, VerifyError,
+};
 pub use fairness::{ClientSeed, Commitment, Game, RevealedSeed, ServerSeed};
 pub use money::{Amount, Multiplier, Odds};
 
