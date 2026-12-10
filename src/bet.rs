@@ -97,7 +97,7 @@ impl Limits {
     /// # Errors
     ///
     /// The first failing check, as a [`BetError`].
-    pub fn check(&self, wager: Amount, best_payout: Option<Amount>) -> Result<(), BetError> {
+    pub(crate) fn check(&self, wager: Amount, best_payout: Option<Amount>) -> Result<(), BetError> {
         if wager < self.min_wager {
             return Err(BetError::WagerBelowMin);
         }
