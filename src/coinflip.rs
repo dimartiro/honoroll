@@ -482,7 +482,9 @@ mod tests {
         let (record, bet) = example(Side::Heads);
         let with = |chosen: &[Fault]| {
             let mut game = (record.clone(), bet.clone(), Side::Heads);
-            chosen.iter().for_each(|fault| fault(&mut game));
+            for fault in chosen {
+                fault(&mut game);
+            }
             verify(&game.0, &game.1, game.2)
         };
 
