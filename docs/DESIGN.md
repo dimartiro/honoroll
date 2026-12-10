@@ -2,8 +2,8 @@
 
 A high-level design for a casino backend that runs as a TDX ROFL app, uses
 Privana for authentication, funding and settlement, and builds on the
-`honoroll-games` crate in this repository. Coinflip is complete in the crate;
-HiLo is in progress, and where this design depends on it, it says so.
+`honoroll-games` crate in this repository, which implements both games,
+Coinflip and HiLo.
 
 ## 0. Summary
 
@@ -89,7 +89,9 @@ The code is a workspace: `honoroll-games` (rules, fairness, prices),
 | `coinflip::play`, `BetRejected` | sequencer | Resolve a bet in one command; a rejection hands the seed back, so the player's commitment stays valid. |
 | `coinflip::ODDS`, `Multiplier`, `Amount` | sequencer | A bet's best payout, for the solvency check. |
 | `CoinflipRecord`, `coinflip::verify` | history, auditor, player | The record the player receives, and its verification. |
-| HiLo module (in progress) | sequencer, auditor | Start a round from a seed and bet, apply an action, quote the payout if the next prediction wins, close into a record, verify. |
+| `hilo::start`, `HiLoRound::act`, `into_record` | sequencer | Start a round from a seed and bet, apply each action, close it into a record. A rejected action changes nothing, and a round is rebuilt by replaying its journaled actions. |
+| `HiLoRound::quote`, `cash_out_value` | sequencer | What a prediction would pay if it won, for the solvency check, and what the open round pays now. |
+| `HiLoRecord`, `hilo::verify` | history, auditor, player | The record of a round, verified against the bet and actions the player sent. |
 
 The ledger has its own signed amount type and calls the crate only for outcomes
 and prices.
@@ -179,14 +181,15 @@ v1, converted only at the chain boundary.
   credits only an excess, read after the last settlement landed and with none
   in flight, so nothing is credited twice.
 - **House:** `H`, the house's balance; `Λ = Σ max(0, u + C)`, pending
-  obligations, where `C` is what the player's open HiLo round would pay.
+  obligations, where `C` is what the player's open HiLo round would pay now
+  (`cash_out_value`).
 
 Invariants:
 
 - **I1, no overdraft:** `L + u ≥ 0`; a wager needs `wager ≤ L + u` and
   `can_wager`.
 - **I2, solvency:** `Λ ≤ H − buffer`, checked with the best payout before any
-  action that raises exposure. If it fails the action is rejected; an open
+  action that raises exposure (for a HiLo prediction, its `quote`). If it fails the action is rejected; an open
   round can still cash out.
 - **I3, conservation:** `ΣL + H` equals the funds locked to the casino plus its
   on-chain balance once settlements land, up to rounding dust.
@@ -307,8 +310,8 @@ keeper unlocks expired ones.
 footnote[^privana] and Honoroll is a registered OAuth client of Privana; house
 liquidity and keys as the assignment states; TDX and Sapphire are trusted, and
 the external database only for availability; clients send fresh client seeds
-and keep what they sent; HiLo (in progress) lets a round cash out at any step,
-so the service can always close one.
+and keep what they sent; HiLo lets a round cash out at any step (`DECISIONS.md`
+H3), so the service can always close one.
 
 | Choice | Instead of | Why |
 |---|---|---|
