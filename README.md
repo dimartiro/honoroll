@@ -146,3 +146,5 @@ cargo test --all-features
 Per the assignment: persistent storage, an HTTP server, a CLI, bet settlement
 and balance management, and user authentication and authorization. Bet
 validation checks the house limits, not whether the player can afford the bet.
+[`docs/DESIGN.md`](docs/DESIGN.md) designs the service that provides them
+around this crate, as a ROFL app settling through Privana.
