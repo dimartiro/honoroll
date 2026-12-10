@@ -1,7 +1,6 @@
 //! The player's bet and the house limits it is validated against
 //! (`docs/FAIRNESS.md` §4 and §7).
 
-use crate::de::Object;
 use crate::error::{BetError, LimitsError};
 use crate::fairness::{ClientSeed, Commitment, ServerSeed};
 use crate::money::Amount;
@@ -12,7 +11,7 @@ use crate::money::Amount;
 /// accepts the bet if it matches its server seed, which binds the player's
 /// client seed to a commitment the server made before seeing it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-#[serde(from = "Object<BetFields>")]
+#[serde(deny_unknown_fields)]
 pub struct Bet {
     /// The commitment the player was shown.
     pub commitment: Commitment,
@@ -28,7 +27,7 @@ pub struct Bet {
 ///
 /// Deserialization enforces the same invariant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-#[serde(try_from = "Object<LimitsFields>")]
+#[serde(try_from = "LimitsFields")]
 pub struct Limits {
     min_wager: Amount,
     max_wager: Amount,
@@ -102,30 +101,6 @@ impl Limits {
     }
 }
 
-/// The fields of [`Bet`], as read from an object.
-#[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct BetFields {
-    commitment: Commitment,
-    client_seed: ClientSeed,
-    wager: Amount,
-}
-
-impl From<Object<BetFields>> for Bet {
-    fn from(Object(fields): Object<BetFields>) -> Self {
-        let BetFields {
-            commitment,
-            client_seed,
-            wager,
-        } = fields;
-        Self {
-            commitment,
-            client_seed,
-            wager,
-        }
-    }
-}
-
 /// The fields of [`Limits`], as read from an object, before the invariant is
 /// checked.
 #[derive(serde::Deserialize)]
@@ -136,10 +111,10 @@ struct LimitsFields {
     max_payout: Amount,
 }
 
-impl TryFrom<Object<LimitsFields>> for Limits {
+impl TryFrom<LimitsFields> for Limits {
     type Error = LimitsError;
 
-    fn try_from(Object(fields): Object<LimitsFields>) -> Result<Self, Self::Error> {
+    fn try_from(fields: LimitsFields) -> Result<Self, Self::Error> {
         Self::new(fields.min_wager, fields.max_wager, fields.max_payout)
     }
 }

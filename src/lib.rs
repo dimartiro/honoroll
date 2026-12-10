@@ -3,7 +3,6 @@
 mod bet;
 mod card;
 pub mod coinflip;
-mod de;
 mod error;
 mod fairness;
 pub mod hilo;

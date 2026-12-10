@@ -48,7 +48,6 @@ use core::num::NonZeroU8;
 use crate::SPEC_VERSION;
 use crate::bet::{Bet, BetRejected, Limits};
 use crate::card::{Card, Rank, Suit};
-use crate::de::Object;
 use crate::error::{ActionError, BetError, VerifyError};
 use crate::fairness::{ClientSeed, Commitment, Game, RevealedSeed, ServerSeed};
 use crate::money::{Amount, Multiplier, Odds};
@@ -474,13 +473,10 @@ impl HiLoRound {
 
 /// The finished round: everything needed to verify it.
 ///
-/// It uses the JSON format of `docs/FAIRNESS.md` §10.4, and a record that is
-/// not valid under §10.1 fails to deserialize.
-/// Deserialize it from the JSON text (`serde_json::from_str`, `from_slice` or
-/// `from_reader`), not from a `serde_json::Value`: a `Value` keeps only the
-/// last of a repeated member name, so the record could not reject it.
+/// In JSON it uses the format of `docs/FAIRNESS.md` §10.4; a record with a
+/// missing or unknown field, or an invalid value, fails to deserialize.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
-#[serde(from = "Object<RecordFields>")]
+#[serde(deny_unknown_fields)]
 pub struct HiLoRecord {
     /// The version of `docs/FAIRNESS.md` the round follows.
     pub spec: u16,
@@ -496,42 +492,6 @@ pub struct HiLoRecord {
     pub payout: Amount,
     /// The server seed, revealed.
     pub server_seed: RevealedSeed,
-}
-
-/// The fields of [`HiLoRecord`], as read from an object.
-#[derive(serde::Deserialize)]
-#[serde(deny_unknown_fields)]
-struct RecordFields {
-    spec: u16,
-    bet: Bet,
-    limits: Limits,
-    cards: Vec<Card>,
-    actions: Vec<Action>,
-    payout: Amount,
-    server_seed: RevealedSeed,
-}
-
-impl From<Object<RecordFields>> for HiLoRecord {
-    fn from(Object(fields): Object<RecordFields>) -> Self {
-        let RecordFields {
-            spec,
-            bet,
-            limits,
-            cards,
-            actions,
-            payout,
-            server_seed,
-        } = fields;
-        Self {
-            spec,
-            bet,
-            limits,
-            cards,
-            actions,
-            payout,
-            server_seed,
-        }
-    }
 }
 
 /// Card `step` of a round (§9.1): `uniform_below(52)` on the stream of

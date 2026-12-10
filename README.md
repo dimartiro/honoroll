@@ -184,12 +184,10 @@ The most important:
 - **HiLo, where the assignment is silent:** a tie loses, the 1.5% edge applies
   to every prediction, a round can cash out before its first win (at 1×, an
   extension of the assignment), and it skips at most 52 cards.
-- **Strict parsing:** a record that breaks the JSON
-  format of `docs/FAIRNESS.md` §10.1 fails to parse: an array instead of an
-  object, missing, unknown or repeated fields, bad hex or client seed, invalid
-  limits, or numbers that are not unsigned integers in range. `verify` then
-  checks the game itself. Parse records from their JSON text, not from a
-  `serde_json::Value`, which drops repeated fields before the record sees them.
+- **Parsing:** a record with missing or unknown fields, bad hex or client
+  seed, invalid limits, or amounts that are not unsigned integers in range
+  fails to parse (`docs/FAIRNESS.md` §10.1). `verify` then checks the game
+  itself.
 
 ## Crate layout
 
@@ -219,7 +217,7 @@ cargo test
   Python standard library only). CI checks that it reproduces them. They cover
   HiLo's card draws, valid records of both games, each verification failure
   (also two at a time, to pin the order of the checks) and records that must
-  fail to parse, some given as raw JSON text.
+  fail to parse.
 - Property tests over random seeds, wagers, limits, picks and HiLo actions,
   against the rules written out again in the tests.
 

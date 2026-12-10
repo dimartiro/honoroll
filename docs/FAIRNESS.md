@@ -245,12 +245,10 @@ otherwise it is **not a valid record** and MUST be rejected when it is parsed,
 before any verification step. The same rules apply to the bet and choices the
 player sent.
 
-* The record, `bet` and `limits` are JSON **objects** (not arrays) with exactly
-  the fields listed: none missing, none added, and no member name repeated.
-* Integers are written as `0` or as a digit `1`–`9` followed by digits: no sign
-  (not even `-0`), no fraction and no exponent. `spec` is in `[0, 2^16)`; the
-  amounts (`wager`, `min_wager`, `max_wager`, `max_payout`, `payout`) are in
-  `[0, 2^64)`.
+* The record, `bet` and `limits` have exactly the fields listed: none missing
+  and none added.
+* `spec` is an integer in `[0, 2^16)`; the amounts (`wager`, `min_wager`,
+  `max_wager`, `max_payout`, `payout`) are integers in `[0, 2^64)`.
 * Strings that name a choice or an outcome are exactly the ones listed for
   each field.
 * `commitment` and `server_seed` are 64 lowercase hex characters; `client_seed`

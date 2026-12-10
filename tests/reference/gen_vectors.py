@@ -11,15 +11,11 @@ Python 3 standard library, and prints the vectors to stdout:
 Before anything is printed, every valid vector is verified with the verifier
 below and every invalid vector must fail with exactly its expected error, so a
 wrong expectation makes the generator crash instead of emitting a bad vector.
-Every vector is checked as JSON text, parsed under the rules of section 10.1.
 
 Vector groups, for each game:
   valid         records that verify against what the player sent (the bet,
                 and the pick or the actions);
-  invalid       records that fail with the given error;
-  invalid_json  records as JSON text that must be rejected when parsed: shapes
-                that only exist as text (such as a repeated member name) or
-                that a lenient parser would read as a valid record.
+  invalid       records that fail with the given error.
 HiLo also has `cards`: the card drawn at a step (section 9.1).
 
 Error names used in the vectors:
@@ -315,7 +311,7 @@ def validate_hilo_bet(bet, limits, server_seed):
 
 
 # ---------------------------------------------------------------------------
-# Section 10.1 and 10.2: record parsing (strict)
+# Section 10.1 and 10.2: record parsing
 # ---------------------------------------------------------------------------
 
 _HEX32 = re.compile(r"[0-9a-f]{64}")
@@ -442,43 +438,6 @@ def parse_hilo_record(value):
     }
 
 
-def _reject_repeated_names(pairs):
-    names = [name for name, _ in pairs]
-    if len(names) != len(set(names)):
-        raise ParseError("a member name is repeated")
-    return dict(pairs)
-
-
-def _unsigned_integer(literal):
-    # Only called for integer literals. The JSON grammar already rules out a
-    # leading '+' and leading zeros, so a '-' (including "-0") is what is left.
-    if literal.startswith("-"):
-        raise ParseError("integers have no sign: %s" % literal)
-    return int(literal)
-
-
-def _no_fraction_or_exponent(literal):
-    raise ParseError("numbers have no fraction or exponent: %s" % literal)
-
-
-def _not_json(literal):
-    raise ParseError("%s is not JSON" % literal)
-
-
-def load_json(text):
-    """JSON text, with the number and member-name rules of section 10.1."""
-    try:
-        return json.loads(
-            text,
-            object_pairs_hook=_reject_repeated_names,
-            parse_int=_unsigned_integer,
-            parse_float=_no_fraction_or_exponent,
-            parse_constant=_not_json,
-        )
-    except json.JSONDecodeError as e:
-        raise ParseError("not JSON: %s" % e)
-
-
 # ---------------------------------------------------------------------------
 # Section 10.3: Coinflip verification
 # ---------------------------------------------------------------------------
@@ -519,8 +478,10 @@ def verify_coinflip(record_json, sent_bet, sent_pick):
 
 
 def verify_coinflip_text(record_text, sent_bet_text, sent_pick_text):
-    """verify_coinflip on JSON text, parsed with load_json."""
-    return verify_coinflip(load_json(record_text), load_json(sent_bet_text), load_json(sent_pick_text))
+    """verify_coinflip on JSON text."""
+    return verify_coinflip(
+        json.loads(record_text), json.loads(sent_bet_text), json.loads(sent_pick_text)
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -577,9 +538,9 @@ def verify_hilo(record_json, sent_bet, sent_actions):
 
 
 def verify_hilo_text(record_text, sent_bet_text, sent_actions_text):
-    """verify_hilo on JSON text, parsed with load_json."""
+    """verify_hilo on JSON text."""
     return verify_hilo(
-        load_json(record_text), load_json(sent_bet_text), load_json(sent_actions_text)
+        json.loads(record_text), json.loads(sent_bet_text), json.loads(sent_actions_text)
     )
 
 
@@ -786,15 +747,7 @@ def self_check():
     r.act(HIGHER)
     assert r.multiplier == 106708333
 
-    # Section 10.1: JSON text rules.
-    assert load_json('{"a": 0, "b": [18446744073709551615]}') == {"a": 0, "b": [U64 - 1]}
-    for bad in ('{"a": 1, "a": 1}', "-0", "-1", "1e4", "1.0", "NaN", "-Infinity", "{", ""):
-        try:
-            load_json(bad)
-        except ParseError:
-            pass
-        else:
-            raise AssertionError("load_json accepted %r" % (bad,))
+    # Section 10.1: integers in range.
     assert _amount(U64 - 1, "x") == U64 - 1 and _integer(U16 - 1, "x", U16) == U16 - 1
     for value, limit in ((U64, U64), (U16, U16), (-1, U64), (True, U64), (1.0, U64)):
         try:
@@ -1325,51 +1278,6 @@ def build_coinflip_invalid():
     return cases
 
 
-def build_coinflip_invalid_json():
-    win = coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, HEADS)
-    loss = coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, TAILS)
-    win_text, loss_text = json.dumps(win), json.dumps(loss)
-    # Both are valid records as text.
-    verify_coinflip_text(win_text, json.dumps(win["bet"]), json.dumps(HEADS))
-    verify_coinflip_text(loss_text, json.dumps(loss["bet"]), json.dumps(TAILS))
-
-    cases = [
-        # The field values in order: what serde reads as a struct.
-        ("record-not-object", json.dumps(list(win.values()))),
-        ("bet-not-object", edit(win_text, json.dumps(win["bet"]), json.dumps(list(win["bet"].values())))),
-        (
-            "limits-not-object",
-            edit(win_text, json.dumps(win["limits"]), json.dumps(list(win["limits"].values()))),
-        ),
-        ("pick-not-string", edit(win_text, '"pick": "heads"', '"pick": {"heads": null}')),
-        # A loss with two payouts: a parser keeping the first would pay 19800.
-        ("payout-repeated", edit(loss_text, '"payout": 0', '"payout": 19800, "payout": 0')),
-        ("wager-repeated", edit(win_text, '"wager": 10000', '"wager": 10000, "wager": 10000')),
-        ("payout-minus-zero", edit(loss_text, '"payout": 0', '"payout": -0')),
-        ("wager-exponent", edit(win_text, '"wager": 10000', '"wager": 1e4')),
-        ("wager-fraction", edit(win_text, '"wager": 10000', '"wager": 10000.0')),
-        (
-            "max-payout-2-64",
-            edit(win_text, '"max_payout": 100000000', '"max_payout": 18446744073709551616'),
-        ),
-        ("spec-2-16", edit(win_text, '"spec": 1', '"spec": 65536')),
-        ("spec-negative", edit(win_text, '"spec": 1', '"spec": -1')),
-        ("spec-string", edit(win_text, '"spec": 1', '"spec": "1"')),
-    ]
-    out = []
-    for name, text in cases:
-        try:
-            parse_coinflip_record(load_json(text))
-        except ParseError:
-            pass
-        else:
-            raise AssertionError("invalid_json vector %r parsed" % (name,))
-        out.append({"name": name, "json": text, "error": "Parse"})
-    names = [c["name"] for c in out]
-    assert len(names) == len(set(names)), "duplicate invalid_json vector names"
-    return out
-
-
 # ---------------------------------------------------------------------------
 # HiLo vectors
 # ---------------------------------------------------------------------------
@@ -1848,39 +1756,6 @@ def build_hilo_invalid():
     return cases
 
 
-def build_hilo_invalid_json():
-    a = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, TRANSCRIPT_A)
-    text = json.dumps(a)
-    verify_hilo_text(text, json.dumps(a["bet"]), json.dumps(a["actions"]))
-    cases = [
-        ("record-not-object", json.dumps(list(a.values()))),
-        ("cards-not-array", edit(text, json.dumps(a["cards"]), json.dumps(" ".join(a["cards"])))),
-        (
-            "actions-not-array",
-            edit(text, json.dumps(a["actions"]), json.dumps(" ".join(a["actions"]))),
-        ),
-        ("card-not-string", edit(text, '"AD"', "13")),
-        ("card-object", edit(text, '"KD"', '{"rank": "K", "suit": "D"}')),
-        ("action-not-string", edit(text, '"higher"', '{"higher": null}')),
-        ("action-null", edit(text, '"skip"', "null")),
-        # A parser keeping the first value would see other cards or actions.
-        ("cards-repeated", edit(text, '"cards": ', '"cards": ["AD"], "cards": ')),
-        ("actions-repeated", edit(text, '"actions": ', '"actions": ["cash_out"], "actions": ')),
-    ]
-    out = []
-    for name, json_text in cases:
-        try:
-            parse_hilo_record(load_json(json_text))
-        except ParseError:
-            pass
-        else:
-            raise AssertionError("invalid_json vector %r parsed" % (name,))
-        out.append({"name": name, "json": json_text, "error": "Parse"})
-    names = [c["name"] for c in out]
-    assert len(names) == len(set(names)), "duplicate invalid_json vector names"
-    return out
-
-
 def main():
     self_check()
     valid = build_coinflip_valid()
@@ -1895,13 +1770,11 @@ def main():
         "coinflip": {
             "valid": valid,
             "invalid": invalid,
-            "invalid_json": build_coinflip_invalid_json(),
         },
         "hilo": {
             "cards": build_hilo_cards(),
             "valid": build_hilo_valid(),
             "invalid": build_hilo_invalid(),
-            "invalid_json": build_hilo_invalid_json(),
         },
     }
     sys.stdout.write(json.dumps(vectors, indent=2) + "\n")

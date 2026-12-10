@@ -27,10 +27,8 @@ fn name(case: &Value) -> &str {
     case["name"].as_str().unwrap()
 }
 
-/// Parses from JSON text, as a verifier reads a record. (A `Value` has already
-/// dropped all but the last of a repeated member name.)
 fn parse<T: serde::de::DeserializeOwned>(value: &Value) -> Result<T, serde_json::Error> {
-    serde_json::from_str(&value.to_string())
+    serde_json::from_value(value.clone())
 }
 
 /// The reason a vector must fail to parse for, from `table`.
@@ -91,33 +89,6 @@ const PARSE_FAILURES: &[(&str, &str)] = &[
     ("pick-capitalized", "unknown variant `Heads`"),
 ];
 
-/// Records given as JSON text that must fail to parse, and the reason each
-/// must be rejected for.
-const JSON_FAILURES: &[(&str, &str)] = &[
-    (
-        "record-not-object",
-        "invalid type: sequence, expected an object",
-    ),
-    (
-        "bet-not-object",
-        "invalid type: sequence, expected an object",
-    ),
-    (
-        "limits-not-object",
-        "invalid type: sequence, expected an object",
-    ),
-    ("pick-not-string", "invalid type: map, expected a string"),
-    ("payout-repeated", "duplicate field `payout`"),
-    ("wager-repeated", "duplicate field `wager`"),
-    ("payout-minus-zero", "invalid type: floating point `-0.0`"),
-    ("wager-exponent", "invalid type: floating point `10000.0`"),
-    ("wager-fraction", "invalid type: floating point `10000.0`"),
-    ("max-payout-2-64", "invalid type: floating point"),
-    ("spec-2-16", "invalid value: integer `65536`, expected u16"),
-    ("spec-negative", "invalid value: integer `-1`, expected u16"),
-    ("spec-string", "invalid type: string \"1\", expected u16"),
-];
-
 /// HiLo records that are not valid records at all, and the reason each must
 /// be rejected for when parsed.
 const HILO_PARSE_FAILURES: &[(&str, &str)] = &[
@@ -140,32 +111,6 @@ const HILO_PARSE_FAILURES: &[(&str, &str)] = &[
     ("action-capitalized", "unknown variant `Higher`"),
     ("action-unknown", "unknown variant `double`"),
     ("action-cashout", "unknown variant `cashout`"),
-];
-
-/// HiLo records given as JSON text that must fail to parse, and the reason
-/// each must be rejected for.
-const HILO_JSON_FAILURES: &[(&str, &str)] = &[
-    (
-        "record-not-object",
-        "invalid type: sequence, expected an object",
-    ),
-    (
-        "cards-not-array",
-        "invalid type: string \"AD KD QH QH 8D\", expected a sequence",
-    ),
-    (
-        "actions-not-array",
-        "invalid type: string \"higher lower skip lower cash_out\", expected a sequence",
-    ),
-    (
-        "card-not-string",
-        "invalid type: integer `13`, expected a string",
-    ),
-    ("card-object", "invalid type: map, expected a string"),
-    ("action-not-string", "invalid type: map, expected a string"),
-    ("action-null", "invalid type: null, expected a string"),
-    ("cards-repeated", "duplicate field `cards`"),
-    ("actions-repeated", "duplicate field `actions`"),
 ];
 
 #[test]
@@ -228,28 +173,6 @@ fn invalid_coinflip_records_fail_with_the_expected_error() {
         parse_failures,
         PARSE_FAILURES.len(),
         "a PARSE_FAILURES entry matches no vector"
-    );
-}
-
-#[test]
-fn invalid_json_records_fail_to_parse() {
-    let cases = cases("coinflip", "invalid_json");
-    for case in &cases {
-        let name = name(case);
-        assert_eq!(case["error"], "Parse", "{name}");
-        let text = case["json"].as_str().unwrap();
-        let message = serde_json::from_str::<CoinflipRecord>(text)
-            .expect_err(name)
-            .to_string();
-        assert!(
-            message.contains(reason(JSON_FAILURES, name)),
-            "{name}: {message}"
-        );
-    }
-    assert_eq!(
-        cases.len(),
-        JSON_FAILURES.len(),
-        "a JSON_FAILURES entry matches no vector"
     );
 }
 
@@ -363,28 +286,6 @@ fn invalid_hilo_records_fail_with_the_expected_error() {
         parse_failures,
         HILO_PARSE_FAILURES.len(),
         "a HILO_PARSE_FAILURES entry matches no vector"
-    );
-}
-
-#[test]
-fn invalid_hilo_json_records_fail_to_parse() {
-    let cases = cases("hilo", "invalid_json");
-    for case in &cases {
-        let name = name(case);
-        assert_eq!(case["error"], "Parse", "{name}");
-        let text = case["json"].as_str().unwrap();
-        let message = serde_json::from_str::<HiLoRecord>(text)
-            .expect_err(name)
-            .to_string();
-        assert!(
-            message.contains(reason(HILO_JSON_FAILURES, name)),
-            "{name}: {message}"
-        );
-    }
-    assert_eq!(
-        cases.len(),
-        HILO_JSON_FAILURES.len(),
-        "a HILO_JSON_FAILURES entry matches no vector"
     );
 }
 

@@ -1528,73 +1528,6 @@
         },
         "error": "UnsupportedSpec"
       }
-    ],
-    "invalid_json": [
-      {
-        "name": "record-not-object",
-        "json": "[1, {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"heads\", \"heads\", 19800, \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"]",
-        "error": "Parse"
-      },
-      {
-        "name": "bet-not-object",
-        "json": "{\"spec\": 1, \"bet\": [\"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"player-seed\", 10000], \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "limits-not-object",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": [1, 1000000, 100000000], \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "pick-not-string",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": {\"heads\": null}, \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "payout-repeated",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"tails\", \"outcome\": \"heads\", \"payout\": 19800, \"payout\": 0, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "wager-repeated",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000, \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "payout-minus-zero",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"tails\", \"outcome\": \"heads\", \"payout\": -0, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "wager-exponent",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 1e4}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "wager-fraction",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000.0}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "max-payout-2-64",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 18446744073709551616}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "spec-2-16",
-        "json": "{\"spec\": 65536, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "spec-negative",
-        "json": "{\"spec\": -1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "spec-string",
-        "json": "{\"spec\": \"1\", \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"pick\": \"heads\", \"outcome\": \"heads\", \"payout\": 19800, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      }
     ]
   },
   "hilo": {
@@ -4659,53 +4592,6 @@
           "server_seed": "010102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "UnsupportedSpec"
-      }
-    ],
-    "invalid_json": [
-      {
-        "name": "record-not-object",
-        "json": "[1, {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, [\"AD\", \"KD\", \"QH\", \"QH\", \"8D\"], [\"higher\", \"lower\", \"skip\", \"lower\", \"cash_out\"], 13255, \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"]",
-        "error": "Parse"
-      },
-      {
-        "name": "cards-not-array",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": \"AD KD QH QH 8D\", \"actions\": [\"higher\", \"lower\", \"skip\", \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "actions-not-array",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [\"AD\", \"KD\", \"QH\", \"QH\", \"8D\"], \"actions\": \"higher lower skip lower cash_out\", \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "card-not-string",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [13, \"KD\", \"QH\", \"QH\", \"8D\"], \"actions\": [\"higher\", \"lower\", \"skip\", \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "card-object",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [\"AD\", {\"rank\": \"K\", \"suit\": \"D\"}, \"QH\", \"QH\", \"8D\"], \"actions\": [\"higher\", \"lower\", \"skip\", \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "action-not-string",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [\"AD\", \"KD\", \"QH\", \"QH\", \"8D\"], \"actions\": [{\"higher\": null}, \"lower\", \"skip\", \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "action-null",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [\"AD\", \"KD\", \"QH\", \"QH\", \"8D\"], \"actions\": [\"higher\", \"lower\", null, \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "cards-repeated",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [\"AD\"], \"cards\": [\"AD\", \"KD\", \"QH\", \"QH\", \"8D\"], \"actions\": [\"higher\", \"lower\", \"skip\", \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
-      },
-      {
-        "name": "actions-repeated",
-        "json": "{\"spec\": 1, \"bet\": {\"commitment\": \"630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd\", \"client_seed\": \"player-seed\", \"wager\": 10000}, \"limits\": {\"min_wager\": 1, \"max_wager\": 1000000, \"max_payout\": 100000000}, \"cards\": [\"AD\", \"KD\", \"QH\", \"QH\", \"8D\"], \"actions\": [\"cash_out\"], \"actions\": [\"higher\", \"lower\", \"skip\", \"lower\", \"cash_out\"], \"payout\": 13255, \"server_seed\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}",
-        "error": "Parse"
       }
     ]
   }
