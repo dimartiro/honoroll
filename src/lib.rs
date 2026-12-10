@@ -2,3 +2,9 @@
 //! verification.
 //!
 //! The normative fairness specification is `docs/FAIRNESS.md`.
+
+mod error;
+mod fairness;
+
+pub use error::{ClientSeedError, EntropyError, HexError};
+pub use fairness::{ClientSeed, Commitment, Game, RevealedSeed, ServerSeed};

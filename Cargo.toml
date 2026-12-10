@@ -8,6 +8,10 @@ description = "Provably fair casino games: rules, payouts, commit-reveal fairnes
 readme = "README.md"
 
 [dependencies]
+getrandom = "0.3"
+hmac = "0.12"
+sha2 = "0.10"
+thiserror = "2"
 
 [profile.release]
 overflow-checks = true
@@ -25,3 +29,6 @@ unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
 float_arithmetic = "deny"
+
+[dev-dependencies]
+serde_json = "1"
