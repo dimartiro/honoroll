@@ -9,16 +9,17 @@
 )]
 
 use honoroll_games::coinflip::{self, CoinflipRecord, Side};
-use honoroll_games::{Bet, SPEC_VERSION, ServerSeed, VerifyError};
+use honoroll_games::hilo::{self, Action, HiLoRecord};
+use honoroll_games::{Bet, Card, ClientSeed, RevealedSeed, SPEC_VERSION, ServerSeed, VerifyError};
 use serde_json::Value;
 
 fn vectors() -> Value {
     serde_json::from_str(include_str!("vectors/v1.json")).unwrap()
 }
 
-fn cases(group: &str) -> Vec<Value> {
-    let cases = vectors()["coinflip"][group].as_array().unwrap().clone();
-    assert!(!cases.is_empty(), "no {group} coinflip vectors");
+fn cases(game: &str, group: &str) -> Vec<Value> {
+    let cases = vectors()[game][group].as_array().unwrap().clone();
+    assert!(!cases.is_empty(), "no {group} {game} vectors");
     cases
 }
 
@@ -117,6 +118,56 @@ const JSON_FAILURES: &[(&str, &str)] = &[
     ("spec-string", "invalid type: string \"1\", expected u16"),
 ];
 
+/// HiLo records that are not valid records at all, and the reason each must
+/// be rejected for when parsed.
+const HILO_PARSE_FAILURES: &[(&str, &str)] = &[
+    (
+        "card-lowercase",
+        "invalid value: string \"ad\", expected a card",
+    ),
+    (
+        "card-ten-as-digits",
+        "invalid value: string \"10D\", expected a card",
+    ),
+    (
+        "card-unknown-suit",
+        "invalid value: string \"AX\", expected a card",
+    ),
+    (
+        "card-with-space",
+        "invalid value: string \"A D\", expected a card",
+    ),
+    ("action-capitalized", "unknown variant `Higher`"),
+    ("action-unknown", "unknown variant `double`"),
+    ("action-cashout", "unknown variant `cashout`"),
+];
+
+/// HiLo records given as JSON text that must fail to parse, and the reason
+/// each must be rejected for.
+const HILO_JSON_FAILURES: &[(&str, &str)] = &[
+    (
+        "record-not-object",
+        "invalid type: sequence, expected an object",
+    ),
+    (
+        "cards-not-array",
+        "invalid type: string \"AD KD QH QH 8D\", expected a sequence",
+    ),
+    (
+        "actions-not-array",
+        "invalid type: string \"higher lower skip lower cash_out\", expected a sequence",
+    ),
+    (
+        "card-not-string",
+        "invalid type: integer `13`, expected a string",
+    ),
+    ("card-object", "invalid type: map, expected a string"),
+    ("action-not-string", "invalid type: map, expected a string"),
+    ("action-null", "invalid type: null, expected a string"),
+    ("cards-repeated", "duplicate field `cards`"),
+    ("actions-repeated", "duplicate field `actions`"),
+];
+
 #[test]
 fn vectors_are_for_this_spec_version() {
     assert_eq!(vectors()["spec"], u64::from(SPEC_VERSION));
@@ -124,7 +175,7 @@ fn vectors_are_for_this_spec_version() {
 
 #[test]
 fn valid_coinflip_records_verify_and_are_what_an_honest_server_plays() {
-    for case in cases("valid") {
+    for case in cases("coinflip", "valid") {
         let name = name(&case);
         let record: CoinflipRecord = parse(&case["record"]).unwrap();
         let sent_bet: Bet = parse(&case["sent_bet"]).unwrap();
@@ -152,7 +203,7 @@ fn valid_coinflip_records_verify_and_are_what_an_honest_server_plays() {
 #[test]
 fn invalid_coinflip_records_fail_with_the_expected_error() {
     let mut parse_failures = 0;
-    for case in cases("invalid") {
+    for case in cases("coinflip", "invalid") {
         let name = name(&case);
         let expected = case["error"].as_str().unwrap();
         let record = parse::<CoinflipRecord>(&case["record"]);
@@ -182,7 +233,7 @@ fn invalid_coinflip_records_fail_with_the_expected_error() {
 
 #[test]
 fn invalid_json_records_fail_to_parse() {
-    let cases = cases("invalid_json");
+    let cases = cases("coinflip", "invalid_json");
     for case in &cases {
         let name = name(case);
         assert_eq!(case["error"], "Parse", "{name}");
@@ -204,7 +255,7 @@ fn invalid_json_records_fail_to_parse() {
 
 #[test]
 fn records_with_missing_or_unknown_fields_do_not_parse() {
-    let valid = cases("valid")[0]["record"].clone();
+    let valid = cases("coinflip", "valid")[0]["record"].clone();
     assert!(parse::<CoinflipRecord>(&valid).is_ok());
 
     let mut extra = valid.clone();
@@ -231,5 +282,132 @@ fn records_with_missing_or_unknown_fields_do_not_parse() {
         let mut missing = valid.clone();
         missing.as_object_mut().unwrap().remove(field);
         assert!(parse::<CoinflipRecord>(&missing).is_err(), "{field}");
+    }
+}
+
+#[test]
+fn hilo_cards_are_the_spec_draws() {
+    for case in cases("hilo", "cards") {
+        let seed: RevealedSeed = parse(&case["server_seed"]).unwrap();
+        let client_seed: ClientSeed = parse(&case["client_seed"]).unwrap();
+        let step = u32::try_from(case["step"].as_u64().unwrap()).unwrap();
+        let expected: Card = parse(&case["card"]).unwrap();
+        assert_eq!(
+            hilo::card(&seed, &client_seed, step),
+            expected,
+            "{seed} {client_seed} {step}"
+        );
+    }
+}
+
+#[test]
+fn valid_hilo_records_verify_and_are_what_an_honest_server_plays() {
+    for case in cases("hilo", "valid") {
+        let name = name(&case);
+        let record: HiLoRecord = parse(&case["record"]).unwrap();
+        let sent_bet: Bet = parse(&case["sent_bet"]).unwrap();
+        let sent_actions: Vec<Action> = parse(&case["sent_actions"]).unwrap();
+
+        assert_eq!(
+            hilo::verify(&record, &sent_bet, &sent_actions),
+            Ok(()),
+            "{name}"
+        );
+
+        // Playing the same bet and actions with the same seed gives the same
+        // record...
+        let seed = ServerSeed::from_secret_bytes(*record.server_seed.as_bytes());
+        let mut round = hilo::start(seed, sent_bet, record.limits).unwrap();
+        for &action in &sent_actions {
+            round
+                .act(action)
+                .unwrap_or_else(|e| panic!("{name}: {action}: {e}"));
+        }
+        let played = round
+            .into_record()
+            .unwrap_or_else(|_| panic!("{name}: still open"));
+        assert_eq!(played, record, "{name}");
+        // ...which serializes to the same JSON.
+        assert_eq!(
+            serde_json::to_value(&played).unwrap(),
+            case["record"],
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn invalid_hilo_records_fail_with_the_expected_error() {
+    let mut parse_failures = 0;
+    for case in cases("hilo", "invalid") {
+        let name = name(&case);
+        let expected = case["error"].as_str().unwrap();
+        let record = parse::<HiLoRecord>(&case["record"]);
+
+        if expected == "Parse" {
+            let reason = reason(HILO_PARSE_FAILURES, name);
+            let message = record.expect_err(name).to_string();
+            assert!(message.contains(reason), "{name}: {message}");
+            parse_failures += 1;
+            continue;
+        }
+
+        // The record parses, and so do the bet and actions the player sent.
+        let record = record.unwrap_or_else(|e| panic!("{name}: {e}"));
+        let sent_bet: Bet = parse(&case["sent_bet"]).unwrap();
+        let sent_actions: Vec<Action> = parse(&case["sent_actions"]).unwrap();
+        let error = hilo::verify(&record, &sent_bet, &sent_actions).expect_err(name);
+        assert_eq!(error_name(error), expected, "{name}");
+    }
+    assert_eq!(
+        parse_failures,
+        HILO_PARSE_FAILURES.len(),
+        "a HILO_PARSE_FAILURES entry matches no vector"
+    );
+}
+
+#[test]
+fn invalid_hilo_json_records_fail_to_parse() {
+    let cases = cases("hilo", "invalid_json");
+    for case in &cases {
+        let name = name(case);
+        assert_eq!(case["error"], "Parse", "{name}");
+        let text = case["json"].as_str().unwrap();
+        let message = serde_json::from_str::<HiLoRecord>(text)
+            .expect_err(name)
+            .to_string();
+        assert!(
+            message.contains(reason(HILO_JSON_FAILURES, name)),
+            "{name}: {message}"
+        );
+    }
+    assert_eq!(
+        cases.len(),
+        HILO_JSON_FAILURES.len(),
+        "a HILO_JSON_FAILURES entry matches no vector"
+    );
+}
+
+#[test]
+fn hilo_records_with_missing_or_unknown_fields_do_not_parse() {
+    let valid = cases("hilo", "valid")[0]["record"].clone();
+    assert!(parse::<HiLoRecord>(&valid).is_ok());
+
+    let mut extra = valid.clone();
+    extra["note"] = "trust me".into();
+    assert!(parse::<HiLoRecord>(&extra).is_err());
+
+    for field in [
+        "spec",
+        "bet",
+        "limits",
+        "cards",
+        "actions",
+        "payout",
+        "server_seed",
+    ] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().unwrap().remove(field);
+        assert!(parse::<HiLoRecord>(&missing).is_err(), "{field}");
     }
 }
