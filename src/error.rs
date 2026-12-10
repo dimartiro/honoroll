@@ -31,3 +31,35 @@ pub enum HexError {
 #[derive(Debug, Error)]
 #[error("the operating system's random number generator failed: {0}")]
 pub struct EntropyError(pub(crate) getrandom::Error);
+
+/// House limits that violate `1 ≤ min_wager ≤ max_wager ≤ max_payout`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum LimitsError {
+    /// `min_wager` is zero.
+    #[error("min_wager must be at least 1")]
+    MinWagerIsZero,
+    /// `min_wager` is above `max_wager`.
+    #[error("min_wager is above max_wager")]
+    MinWagerAboveMaxWager,
+    /// `max_wager` is above `max_payout`.
+    #[error("max_wager is above max_payout")]
+    MaxWagerAboveMaxPayout,
+}
+
+/// Why a bet was rejected (`docs/FAIRNESS.md` §7). Checks run in the order
+/// of the variants; the first failure is reported.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum BetError {
+    /// The bet does not echo the commitment of the server seed.
+    #[error("bet does not echo the current commitment")]
+    CommitmentMismatch,
+    /// The wager is below `min_wager`.
+    #[error("wager is below the minimum")]
+    WagerBelowMin,
+    /// The wager is above `max_wager`.
+    #[error("wager is above the maximum")]
+    WagerAboveMax,
+    /// The most the game could pay for this wager is above `max_payout`.
+    #[error("the best possible payout for this wager is above the cap")]
+    PayoutCapExceeded,
+}
