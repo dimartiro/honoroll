@@ -419,7 +419,8 @@ fn write_hex(f: &mut fmt::Formatter<'_>, bytes: &[u8; LEN]) -> fmt::Result {
 /// Parses exactly 64 lowercase hex characters, the only accepted encoding.
 fn parse_hex(s: &str) -> Result<[u8; LEN], HexError> {
     if s.len() != 2 * LEN {
-        return Err(HexError::Length(s.len()));
+        // Report characters, not bytes: they differ for non-ASCII input.
+        return Err(HexError::Length(s.chars().count()));
     }
     let mut bytes = [0; LEN];
     for (byte, pair) in bytes.iter_mut().zip(s.as_bytes().chunks_exact(2)) {
@@ -531,6 +532,9 @@ mod tests {
             multibyte.parse::<RevealedSeed>(),
             Err(HexError::InvalidDigit)
         );
+        // 62 bytes in 31 characters: the length is counted in characters.
+        let accents = "é".repeat(31);
+        assert_eq!(accents.parse::<Commitment>(), Err(HexError::Length(31)));
     }
 
     #[test]
