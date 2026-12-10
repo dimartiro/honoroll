@@ -5,31 +5,62 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: -D warnings
   RUSTDOCFLAGS: -D warnings
 
 jobs:
-  check:
-    name: check (${{ matrix.toolchain }})
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      # With and without the serde feature: its code is behind cfg.
+      - run: cargo clippy --all-targets --all-features --locked
+      - run: cargo clippy --all-targets --locked
+      - run: cargo doc --no-deps --all-features --locked
+
+  test:
+    name: test (${{ matrix.toolchain }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         # stable, plus the declared rust-version (MSRV) to back that claim.
+        # Lints run on stable only: a lint added in a later release is not an
+        # MSRV problem.
         toolchain: [stable, "1.85"]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.toolchain }}
-          components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets --all-features --locked
       - run: cargo test --all-features --locked
-      - run: cargo doc --no-deps --all-features --locked
+      - run: cargo test --locked
+
+  error-codes:
+    name: compile_fail error codes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Stable rustdoc only checks that a compile_fail doctest fails to
+      # compile; nightly also checks that it fails with the stated error code
+      # (E0599, E0616, ...). Pinned, so a new nightly cannot break CI.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2025-05-10
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --doc --all-features --locked
 
   vectors:
     name: reference vectors
