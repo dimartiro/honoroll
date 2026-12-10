@@ -30,3 +30,12 @@ jobs:
       - run: cargo clippy --all-targets --all-features --locked
       - run: cargo test --all-features --locked
       - run: cargo doc --no-deps --all-features --locked
+
+  vectors:
+    name: reference vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The independent oracle (stdlib only) must reproduce the committed
+      # vectors byte for byte.
+      - run: python3 -I tests/reference/gen_vectors.py | diff - tests/vectors/v1.json
