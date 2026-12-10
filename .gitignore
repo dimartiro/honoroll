@@ -1,4 +1,2 @@
 /target
-# Working notes and the assignment itself are not part of the deliverable.
-/PLAN.md
-/*.pdf
+__pycache__/
