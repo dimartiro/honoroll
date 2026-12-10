@@ -63,3 +63,29 @@ pub enum BetError {
     #[error("the best possible payout for this wager is above the cap")]
     PayoutCapExceeded,
 }
+
+/// Why a finished game's record does not verify (`docs/FAIRNESS.md` §9).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum VerifyError {
+    /// The record follows a specification version this crate does not know.
+    #[error("unsupported spec version {0}")]
+    UnsupportedSpec(u16),
+    /// The record's bet differs from the bet the player sent.
+    #[error("the record's bet differs from the bet the player sent")]
+    BetMismatch,
+    /// The record's pick differs from the pick the player sent.
+    #[error("the record's pick differs from the pick the player sent")]
+    PickMismatch,
+    /// The revealed server seed does not hash to the bet's commitment.
+    #[error("the revealed server seed does not match the commitment")]
+    CommitmentMismatch,
+    /// The bet should have been rejected under the record's limits.
+    #[error("the bet should have been rejected: {0}")]
+    InvalidBet(BetError),
+    /// The recorded outcome differs from the one the seeds produce.
+    #[error("the recorded outcome differs from the one the seeds produce")]
+    OutcomeMismatch,
+    /// The recorded payout differs from the one the rules give.
+    #[error("the recorded payout differs from the one the rules give")]
+    PayoutMismatch,
+}
