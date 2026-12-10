@@ -33,13 +33,19 @@ fn limits() -> impl Strategy<Value = Limits> {
 
 /// Limits and a wager drawn relative to them: within the wager range (where
 /// the payout cap can still reject it), below the minimum, above the maximum,
-/// or anything.
+/// or anything. Weighted toward the wager range, so about a third of the bets
+/// are accepted and a sixth hit the payout cap.
 fn limits_and_wager() -> impl Strategy<Value = (Limits, u64)> {
     limits().prop_flat_map(|limits| {
         let (min, max) = (limits.min_wager().get(), limits.max_wager().get());
         (
             Just(limits),
-            prop_oneof![min..=max, 0..=min, max..=u64::MAX, any::<u64>()],
+            prop_oneof![
+                3 => min..=max,
+                1 => 0..=min,
+                1 => max..=u64::MAX,
+                1 => any::<u64>(),
+            ],
         )
     })
 }
