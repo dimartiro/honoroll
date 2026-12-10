@@ -81,6 +81,16 @@ impl ServerSeed {
         self.commitment
     }
 
+    /// What [`RevealedSeed::draw`] will give once this seed is revealed: for
+    /// a game that draws while it is being played (HiLo). Crate-internal, so
+    /// the outcomes of a seed cannot be computed before it is revealed.
+    pub(crate) fn draw(&self, game: Game, client_seed: &ClientSeed, step: u32, n: NonZeroU8) -> u8 {
+        uniform_below(
+            &mut ByteStream::new(&self.bytes, game, client_seed, step),
+            n,
+        )
+    }
+
     /// Reveals the seed. The games call this when they finish; a service can
     /// also call it to retire a commitment that was never used. It consumes
     /// the seed, so this value can no longer be used for a game.

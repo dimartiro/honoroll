@@ -69,6 +69,24 @@ pub enum BetError {
     PayoutCapExceeded,
 }
 
+/// Why an action on a HiLo round was rejected (`docs/FAIRNESS.md` §9.3). A
+/// rejected action changes nothing and draws no card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
+pub enum ActionError {
+    /// The round is already lost or cashed out.
+    #[error("the round is over")]
+    RoundOver,
+    /// The round has already skipped 52 cards.
+    #[error("the round has already skipped 52 cards")]
+    SkipLimitReached,
+    /// No rank wins the prediction: lower on an ace, or higher on a king.
+    #[error("no rank wins this prediction")]
+    ImpossiblePrediction,
+    /// A win would take the payout above `max_payout`.
+    #[error("a win would pay more than the cap")]
+    PayoutCapExceeded,
+}
+
 /// Why a finished game's record does not verify (`docs/FAIRNESS.md` §10).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum VerifyError {
@@ -78,18 +96,35 @@ pub enum VerifyError {
     /// The record's bet differs from the bet the player sent.
     #[error("the record's bet differs from the bet the player sent")]
     BetMismatch,
-    /// The record's pick differs from the pick the player sent.
+    /// Coinflip: the record's pick differs from the pick the player sent.
     #[error("the record's pick differs from the pick the player sent")]
     PickMismatch,
+    /// HiLo: the record's actions differ from the actions the player sent.
+    #[error("the record's actions differ from the actions the player sent")]
+    ActionMismatch,
     /// The revealed server seed does not hash to the bet's commitment.
     #[error("the revealed server seed does not match the commitment")]
     CommitmentMismatch,
     /// The bet should have been rejected under the record's limits.
     #[error("the bet should have been rejected: {0}")]
     InvalidBet(BetError),
-    /// The recorded outcome differs from the one the seeds produce.
+    /// Coinflip: the recorded outcome differs from the one the seeds produce.
     #[error("the recorded outcome differs from the one the seeds produce")]
     OutcomeMismatch,
+    /// HiLo: the rules reject one of the record's actions.
+    #[error("action {index} should have been rejected: {error}")]
+    IllegalAction {
+        /// The position of the action in the record, from 0.
+        index: usize,
+        /// Why the rules reject it.
+        error: ActionError,
+    },
+    /// HiLo: the recorded cards differ from the ones the seeds produce.
+    #[error("the recorded cards differ from the ones the seeds produce")]
+    CardMismatch,
+    /// HiLo: the record's actions leave the round open.
+    #[error("the record's actions leave the round open")]
+    NotFinished,
     /// The recorded payout differs from the one the rules give.
     #[error("the recorded payout differs from the one the rules give")]
     PayoutMismatch,

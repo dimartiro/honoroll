@@ -49,9 +49,13 @@ fn error_name(error: VerifyError) -> String {
         VerifyError::UnsupportedSpec(_) => "UnsupportedSpec".into(),
         VerifyError::BetMismatch => "BetMismatch".into(),
         VerifyError::PickMismatch => "PickMismatch".into(),
+        VerifyError::ActionMismatch => "ActionMismatch".into(),
         VerifyError::CommitmentMismatch => "CommitmentMismatch".into(),
         VerifyError::InvalidBet(reason) => format!("InvalidBet:{reason:?}"),
         VerifyError::OutcomeMismatch => "OutcomeMismatch".into(),
+        VerifyError::IllegalAction { index, error } => format!("IllegalAction:{index}:{error:?}"),
+        VerifyError::CardMismatch => "CardMismatch".into(),
+        VerifyError::NotFinished => "NotFinished".into(),
         VerifyError::PayoutMismatch => "PayoutMismatch".into(),
     }
 }
