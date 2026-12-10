@@ -383,7 +383,6 @@ fn uniform_below(source: &mut impl ByteSource, n: NonZeroU8) -> u8 {
 
 /// Commitments and revealed seeds serialize as 64 lowercase hex characters,
 /// client seeds as their string; all three are validated when deserialized.
-#[cfg(feature = "serde")]
 mod serde_impls {
     use core::fmt::Display;
     use core::str::FromStr;

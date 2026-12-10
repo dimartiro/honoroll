@@ -184,7 +184,7 @@ The most important:
 - **HiLo, where the assignment is silent:** a tie loses, the 1.5% edge applies
   to every prediction, a round can cash out before its first win (at 1×, an
   extension of the assignment), and it skips at most 52 cards.
-- **Strict parsing:** with the `serde` feature, a record that breaks the JSON
+- **Strict parsing:** a record that breaks the JSON
   format of `docs/FAIRNESS.md` §10.1 fails to parse: an array instead of an
   object, missing, unknown or repeated fields, bad hex or client seed, invalid
   limits, or numbers that are not unsigned integers in range. `verify` then
@@ -202,14 +202,14 @@ The most important:
 | `coinflip` | Rules, `play`, `CoinflipRecord` and `verify`. |
 | `hilo` | Rules, `start`, the `HiLoRound` being played, `HiLoRecord` and `verify`. |
 
-Feature `serde`: (de)serialization of bets and records in the JSON format of
-the specification. Deserialization rejects malformed records; `verify` checks
-the rest.
+Bets and records (de)serialize with serde in the JSON format of the
+specification. Deserialization rejects malformed records; `verify` checks the
+rest.
 
 ## Testing
 
 ```sh
-cargo test --all-features
+cargo test
 ```
 
 - Unit tests, including exhaustive ones for the sampler and the client seed

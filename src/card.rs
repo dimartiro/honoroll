@@ -106,7 +106,7 @@ impl Suit {
 ///
 /// It is written as its rank letter followed by its suit letter: `QH` is the
 /// queen of hearts, `TC` the ten of clubs. [`Display`](fmt::Display) and
-/// [`FromStr`] use that form, and so does serde, with the `serde` feature.
+/// [`FromStr`] use that form, and so does serde.
 ///
 /// ```
 /// use honoroll_games::{Card, Rank, Suit};
@@ -171,7 +171,6 @@ impl FromStr for Card {
     }
 }
 
-#[cfg(feature = "serde")]
 impl serde::Serialize for Card {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.collect_str(self)
@@ -179,7 +178,6 @@ impl serde::Serialize for Card {
 }
 
 /// Only the string form.
-#[cfg(feature = "serde")]
 impl<'de> serde::Deserialize<'de> for Card {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let card = String::deserialize(deserializer)?;
@@ -264,7 +262,6 @@ mod tests {
         }
     }
 
-    #[cfg(feature = "serde")]
     #[test]
     fn serde_uses_the_text_form() {
         let card = Card {

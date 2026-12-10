@@ -3,7 +3,6 @@
 mod bet;
 mod card;
 pub mod coinflip;
-#[cfg(feature = "serde")]
 mod de;
 mod error;
 mod fairness;

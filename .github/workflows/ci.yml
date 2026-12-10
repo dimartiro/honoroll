@@ -24,10 +24,8 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo fmt --check
-      # With and without the serde feature: its code is behind cfg.
-      - run: cargo clippy --all-targets --all-features --locked
       - run: cargo clippy --all-targets --locked
-      - run: cargo doc --no-deps --all-features --locked
+      - run: cargo doc --no-deps --locked
 
   test:
     name: test (${{ matrix.toolchain }})
@@ -45,7 +43,6 @@ jobs:
         with:
           toolchain: ${{ matrix.toolchain }}
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --all-features --locked
       - run: cargo test --locked
 
   error-codes:
@@ -60,7 +57,7 @@ jobs:
         with:
           toolchain: nightly-2025-05-10
       - uses: Swatinem/rust-cache@v2
-      - run: cargo test --doc --all-features --locked
+      - run: cargo test --doc --locked
 
   vectors:
     name: reference vectors

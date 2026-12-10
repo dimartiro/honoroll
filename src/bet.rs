@@ -1,7 +1,6 @@
 //! The player's bet and the house limits it is validated against
 //! (`docs/FAIRNESS.md` §4 and §7).
 
-#[cfg(feature = "serde")]
 use crate::de::Object;
 use crate::error::{BetError, LimitsError};
 use crate::fairness::{ClientSeed, Commitment, ServerSeed};
@@ -12,12 +11,8 @@ use crate::money::Amount;
 /// `commitment` echoes the commitment the player was shown. A game only
 /// accepts the bet if it matches its server seed, which binds the player's
 /// client seed to a commitment the server made before seeing it.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(
-    feature = "serde",
-    derive(serde::Serialize, serde::Deserialize),
-    serde(from = "Object<BetFields>")
-)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(from = "Object<BetFields>")]
 pub struct Bet {
     /// The commitment the player was shown.
     pub commitment: Commitment,
@@ -31,13 +26,9 @@ pub struct Bet {
 ///
 /// They are part of every record, so a record can be verified on its own.
 ///
-/// With the `serde` feature, deserialization enforces the same invariant.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(
-    feature = "serde",
-    derive(serde::Serialize, serde::Deserialize),
-    serde(try_from = "Object<LimitsFields>")
-)]
+/// Deserialization enforces the same invariant.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(try_from = "Object<LimitsFields>")]
 pub struct Limits {
     min_wager: Amount,
     max_wager: Amount,
@@ -112,7 +103,6 @@ impl Limits {
 }
 
 /// The fields of [`Bet`], as read from an object.
-#[cfg(feature = "serde")]
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct BetFields {
@@ -121,7 +111,6 @@ struct BetFields {
     wager: Amount,
 }
 
-#[cfg(feature = "serde")]
 impl From<Object<BetFields>> for Bet {
     fn from(Object(fields): Object<BetFields>) -> Self {
         let BetFields {
@@ -139,7 +128,6 @@ impl From<Object<BetFields>> for Bet {
 
 /// The fields of [`Limits`], as read from an object, before the invariant is
 /// checked.
-#[cfg(feature = "serde")]
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct LimitsFields {
@@ -148,7 +136,6 @@ struct LimitsFields {
     max_payout: Amount,
 }
 
-#[cfg(feature = "serde")]
 impl TryFrom<Object<LimitsFields>> for Limits {
     type Error = LimitsError;
 

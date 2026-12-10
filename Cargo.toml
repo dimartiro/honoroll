@@ -10,7 +10,7 @@ readme = "README.md"
 [dependencies]
 getrandom = "0.3"
 hmac = "0.12"
-serde = { version = "1", features = ["derive"], optional = true }
+serde = { version = "1", features = ["derive"] }
 sha2 = "0.10"
 thiserror = "2"
 
@@ -34,10 +34,3 @@ float_arithmetic = "deny"
 [dev-dependencies]
 proptest = "1"
 serde_json = "1"
-
-[features]
-serde = ["dep:serde"]
-
-[[test]]
-name = "vectors"
-required-features = ["serde"]

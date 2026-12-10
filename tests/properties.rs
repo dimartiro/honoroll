@@ -219,7 +219,6 @@ proptest! {
     }
 }
 
-#[cfg(feature = "serde")]
 proptest! {
     #[test]
     fn records_round_trip_through_json((record, bet) in finished_game()) {
@@ -533,7 +532,6 @@ proptest! {
     }
 }
 
-#[cfg(feature = "serde")]
 proptest! {
     #[test]
     fn hilo_records_round_trip_through_json((record, bet) in finished_round()) {

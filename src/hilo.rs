@@ -48,7 +48,6 @@ use core::num::NonZeroU8;
 use crate::SPEC_VERSION;
 use crate::bet::{Bet, BetRejected, Limits};
 use crate::card::{Card, Rank, Suit};
-#[cfg(feature = "serde")]
 use crate::de::Object;
 use crate::error::{ActionError, BetError, VerifyError};
 use crate::fairness::{ClientSeed, Commitment, Game, RevealedSeed, ServerSeed};
@@ -110,7 +109,7 @@ impl fmt::Display for Prediction {
 
 /// What the player can do on an open round (§9.3).
 ///
-/// With the `serde` feature it is the string `"skip"`, `"higher"`, `"lower"`
+/// In JSON it is the string `"skip"`, `"higher"`, `"lower"`
 /// or `"cash_out"`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Action {
@@ -145,7 +144,6 @@ impl fmt::Display for Action {
     }
 }
 
-#[cfg(feature = "serde")]
 impl serde::Serialize for Action {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.serialize_str(self.name())
@@ -153,7 +151,6 @@ impl serde::Serialize for Action {
 }
 
 /// Only the strings.
-#[cfg(feature = "serde")]
 impl<'de> serde::Deserialize<'de> for Action {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let action = String::deserialize(deserializer)?;
@@ -477,17 +474,13 @@ impl HiLoRound {
 
 /// The finished round: everything needed to verify it.
 ///
-/// With the `serde` feature it uses the JSON format of `docs/FAIRNESS.md`
-/// §10.4, and a record that is not valid under §10.1 fails to deserialize.
+/// It uses the JSON format of `docs/FAIRNESS.md` §10.4, and a record that is
+/// not valid under §10.1 fails to deserialize.
 /// Deserialize it from the JSON text (`serde_json::from_str`, `from_slice` or
 /// `from_reader`), not from a `serde_json::Value`: a `Value` keeps only the
 /// last of a repeated member name, so the record could not reject it.
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-#[cfg_attr(
-    feature = "serde",
-    derive(serde::Serialize, serde::Deserialize),
-    serde(from = "Object<RecordFields>")
-)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(from = "Object<RecordFields>")]
 pub struct HiLoRecord {
     /// The version of `docs/FAIRNESS.md` the round follows.
     pub spec: u16,
@@ -506,7 +499,6 @@ pub struct HiLoRecord {
 }
 
 /// The fields of [`HiLoRecord`], as read from an object.
-#[cfg(feature = "serde")]
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RecordFields {
@@ -519,7 +511,6 @@ struct RecordFields {
     server_seed: RevealedSeed,
 }
 
-#[cfg(feature = "serde")]
 impl From<Object<RecordFields>> for HiLoRecord {
     fn from(Object(fields): Object<RecordFields>) -> Self {
         let RecordFields {
@@ -1144,7 +1135,6 @@ mod tests {
         assert_eq!(Prediction::Lower.to_string(), "lower");
     }
 
-    #[cfg(feature = "serde")]
     #[test]
     fn spec_example_record_json() {
         // §10.4, verbatim.
@@ -1168,7 +1158,6 @@ mod tests {
         assert_eq!(serde_json::to_string(&record).unwrap(), compact);
     }
 
-    #[cfg(feature = "serde")]
     #[test]
     fn actions_are_only_their_names() {
         let actions: Vec<Action> =
