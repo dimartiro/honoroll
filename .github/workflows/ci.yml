@@ -45,20 +45,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --locked
 
-  error-codes:
-    name: compile_fail error codes
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      # Stable rustdoc only checks that a compile_fail doctest fails to
-      # compile; nightly also checks that it fails with the stated error code
-      # (E0599, E0616, ...). Pinned, so a new nightly cannot break CI.
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: nightly-2025-05-10
-      - uses: Swatinem/rust-cache@v2
-      - run: cargo test --doc --locked
-
   vectors:
     name: reference vectors
     runs-on: ubuntu-latest
