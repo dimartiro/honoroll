@@ -159,9 +159,10 @@ cashing it out, marked `initiator = service` in the signed envelope.
 **Expiry.** Bets stop at a freeze before the lock expires, measured in Sapphire
 block time and sized by the settlement backlog. Spending from a lock ignores
 its expiry, but anyone may unlock an expired lock, so the casino settles and
-releases at the freeze instead of racing. A player's betting also pauses while
-their settlement is behind (for example during a Sapphire outage), so losses
-cannot outgrow what can be collected.
+releases at the freeze instead of racing; anything a third party unlocks first
+is a house loss. A player's betting also pauses while their settlement is
+behind (for example during a Sapphire outage), so losses cannot outgrow what
+can be collected.
 
 **Verification.** Each record comes in an envelope (game id, times, who closed
 the game) signed with the record key. The history query returns only the
@@ -189,8 +190,8 @@ Invariants:
 - **I1, no overdraft:** `L + u ≥ 0`; a wager needs `wager ≤ L + u` and
   `can_wager`.
 - **I2, solvency:** `Λ ≤ H − buffer`, checked with the best payout before any
-  action that raises exposure (for a HiLo prediction, its `quote`). If it fails the action is rejected; an open
-  round can still cash out.
+  action that raises exposure (for a HiLo prediction, its `quote`). If it
+  fails the action is rejected; an open round can still cash out.
 - **I3, conservation:** `ΣL + H` equals the funds locked to the casino plus its
   on-chain balance once settlements land, up to rounding dust.
 - **I4, exactly-once settlement:** each intent lands at most once, and each
@@ -217,18 +218,13 @@ Invariants:
   service fails closed.
 - **Fencing:** leadership is a lease whose epoch is checked atomically on every
   journal insert, so a deposed leader cannot commit, and therefore cannot
-  reveal.
+  reveal. The standby takes over when the lease expires; clients know both
+  instances' endpoints and retry.
 - **Anchors:** every e.g. 30 s the leader posts the journal's root to a small
   Sapphire contract that accepts roots only from the app's ROFL instances and
   only if they extend the last root. A rollback or fork of the journal is
-  detected and cannot be anchored.
-- **Losses:**
-  - Leader: none. Recovery takes the lease expiry plus a client retry; clients
-    know both instances' endpoints.
-  - Database region or account: under 1 s (what the ROFL standby replayed),
-    at most e.g. 5 s from the immutable copy. Players' signed records cover
-    their games in that window.
-  - Both ROFL machines: none. Keys are re-derived and the journal replayed.
+  detected and cannot be anchored; the immutable copy restores it, and players'
+  signed records cover the seconds it may lack.
 - **Recovery:** boot attested, derive keys, take the lease, check the journal
   against the latest anchor, load a snapshot and replay (rebuilding open HiLo
   rounds from their seeds and actions), reconcile settlements with Privana's
@@ -304,7 +300,7 @@ keeper unlocks expired ones.
 - **RTP monitoring** per decision: Coinflip against 99/100 and each HiLo
   prediction against 197/200, with statistical alerts.
 
-## 11. Assumptions, trade-offs and failure modes
+## 11. Assumptions and trade-offs
 
 **Assumptions:** one token; Privana's `Accounting` behaves as in the
 footnote[^privana] and Honoroll is a registered OAuth client of Privana; house
@@ -320,17 +316,6 @@ H3), so the service can always close one.
 | One leader | Sharding players | Atomic checks without distributed transactions; the target is far below one core. |
 | Net settlement | Per bet | Per-bet calls cap at about one per block per lane, and netting reveals less. |
 | Winnings into the lock | Transfer to the free balance | Escrowed winnings reach the player at expiry even if the casino is gone. |
-
-| Failure | Handling |
-|---|---|
-| Leader dies | The standby takes the lease when it expires; pending commitments are replaced. |
-| Zombie leader | Its stale epoch fails every insert, so it reveals nothing; forks cannot be anchored. |
-| Commit outcome unknown | Nothing is revealed until the journal is re-read. |
-| Database rolled back or tampered | Encryption and chaining detect it, anchors bound it, the immutable copy restores it. |
-| Settlement outcome unknown | The same signed call is resent and reconciled; never re-signed. |
-| Expired lock unlocked by a third party | Prevented by the freeze; anything uncollectable is a house loss. |
-| Sapphire degraded | Bets continue within credited collateral until settlement falls behind. |
-| House liquidity low | Actions that raise exposure are rejected; cash-outs still work. |
 
 **Open questions:** the gas cost of a settlement call, which sets batch sizes;
 whether lock reads can be checked with a light client (meanwhile, two
