@@ -217,17 +217,16 @@ mod tests {
     }
 
     #[test]
-    fn rejection_returns_the_seed_unused() {
-        let seed = ServerSeed::from_secret_bytes([9; 32]);
-        let commitment = seed.commitment();
+    fn rejection_message_names_the_reason() {
+        // That a game hands the seed back unused is tested where games reject
+        // bets (`coinflip::play`), not here.
         let rejected = BetRejected {
             reason: BetError::WagerBelowMin,
-            seed,
+            seed: ServerSeed::from_secret_bytes([9; 32]),
         };
         assert_eq!(
             rejected.to_string(),
             "bet rejected: wager is below the minimum"
         );
-        assert_eq!(rejected.seed.commitment(), commitment);
     }
 }
