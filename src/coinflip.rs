@@ -34,6 +34,11 @@ const SIDES: NonZeroU8 = match NonZeroU8::new(2) {
 
 /// A side of the coin.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(rename_all = "lowercase")
+)]
 pub enum Side {
     /// Heads, drawn as `0`.
     Heads,
@@ -51,7 +56,15 @@ impl fmt::Display for Side {
 }
 
 /// The finished game: everything needed to verify it.
+///
+/// With the `serde` feature it uses the JSON format of `docs/FAIRNESS.md`
+/// §9.1, and a record that breaks an invariant fails to deserialize.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(deny_unknown_fields)
+)]
 pub struct CoinflipRecord {
     /// The version of `docs/FAIRNESS.md` the game follows.
     pub spec: u16,

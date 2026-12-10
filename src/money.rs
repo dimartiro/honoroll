@@ -11,6 +11,11 @@ const BPS: u64 = 10_000;
 
 /// An amount of the casino's currency, in minor units.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(transparent)
+)]
 pub struct Amount(u64);
 
 impl Amount {

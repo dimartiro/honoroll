@@ -366,6 +366,47 @@ fn uniform_below(source: &mut impl ByteSource, n: NonZeroU8) -> u8 {
     }
 }
 
+/// Commitments and revealed seeds serialize as 64 lowercase hex characters,
+/// client seeds as their string; all three are validated when deserialized.
+#[cfg(feature = "serde")]
+mod serde_impls {
+    use core::fmt::Display;
+    use core::str::FromStr;
+
+    use serde::de::Error as _;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use super::{ClientSeed, Commitment, RevealedSeed};
+
+    fn parse<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+    where
+        D: Deserializer<'de>,
+        T: FromStr<Err: Display>,
+    {
+        String::deserialize(deserializer)?
+            .parse()
+            .map_err(D::Error::custom)
+    }
+
+    macro_rules! as_validated_string {
+        ($($type:ty),*) => {$(
+            impl Serialize for $type {
+                fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                    serializer.collect_str(self)
+                }
+            }
+
+            impl<'de> Deserialize<'de> for $type {
+                fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+                    parse(deserializer)
+                }
+            }
+        )*};
+    }
+
+    as_validated_string!(ClientSeed, Commitment, RevealedSeed);
+}
+
 fn write_hex(f: &mut fmt::Formatter<'_>, bytes: &[u8; LEN]) -> fmt::Result {
     bytes.iter().try_for_each(|b| write!(f, "{b:02x}"))
 }

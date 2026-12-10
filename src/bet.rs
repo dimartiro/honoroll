@@ -11,6 +11,11 @@ use crate::money::Amount;
 /// accepts the bet if it matches its server seed, which binds the player's
 /// client seed to a commitment the server made before seeing it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(deny_unknown_fields)
+)]
 pub struct Bet {
     /// The commitment the player was shown.
     pub commitment: Commitment,
@@ -23,7 +28,14 @@ pub struct Bet {
 /// The house limits for a game: `1 ≤ min_wager ≤ max_wager ≤ max_payout`.
 ///
 /// They are part of every record, so a record can be verified on its own.
+///
+/// With the `serde` feature, deserialization enforces the same invariant.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(try_from = "LimitsFields")
+)]
 pub struct Limits {
     min_wager: Amount,
     max_wager: Amount,
@@ -94,6 +106,25 @@ impl Limits {
             Some(payout) if payout <= self.max_payout => Ok(()),
             _ => Err(BetError::PayoutCapExceeded),
         }
+    }
+}
+
+/// The fields of [`Limits`], before the invariant is checked.
+#[cfg(feature = "serde")]
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LimitsFields {
+    min_wager: Amount,
+    max_wager: Amount,
+    max_payout: Amount,
+}
+
+#[cfg(feature = "serde")]
+impl TryFrom<LimitsFields> for Limits {
+    type Error = LimitsError;
+
+    fn try_from(fields: LimitsFields) -> Result<Self, Self::Error> {
+        Self::new(fields.min_wager, fields.max_wager, fields.max_payout)
     }
 }
 
