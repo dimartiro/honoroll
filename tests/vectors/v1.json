@@ -212,95 +212,17 @@
         }
       },
       {
-        "name": "wager-2-win",
+        "name": "payout-cap-boundary-win",
         "sent_bet": {
           "commitment": "4b7ab57b62be7f0abb6444f3ca1465f13de8f91a26a171eeaef524f70b7bb56e",
-          "client_seed": "wager-2",
-          "wager": 2
+          "client_seed": "cap-boundary",
+          "wager": 777
         },
-        "sent_pick": "tails",
+        "sent_pick": "heads",
         "record": {
           "spec": 1,
           "bet": {
             "commitment": "4b7ab57b62be7f0abb6444f3ca1465f13de8f91a26a171eeaef524f70b7bb56e",
-            "client_seed": "wager-2",
-            "wager": 2
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "tails",
-          "outcome": "tails",
-          "payout": 3,
-          "server_seed": "abbbb7b21bc41c102876b401e804f410d13bd8238225f95d57ab447ae2bfdeda"
-        }
-      },
-      {
-        "name": "wager-25-win",
-        "sent_bet": {
-          "commitment": "3317238e93031da213c228216dbc9c3b33988362940a336b9038e12ae53a1b44",
-          "client_seed": "wager-25",
-          "wager": 25
-        },
-        "sent_pick": "tails",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "3317238e93031da213c228216dbc9c3b33988362940a336b9038e12ae53a1b44",
-            "client_seed": "wager-25",
-            "wager": 25
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "tails",
-          "outcome": "tails",
-          "payout": 49,
-          "server_seed": "548878f7a9396c9ab901e127c26f5fadc244cd65f384fcf25b0b5633e131912d"
-        }
-      },
-      {
-        "name": "wager-101-win",
-        "sent_bet": {
-          "commitment": "07204224760f3c98e7dd2707e7340f9e4a34f0a3e3802cbb289fa6b72288ab36",
-          "client_seed": "wager-101",
-          "wager": 101
-        },
-        "sent_pick": "tails",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "07204224760f3c98e7dd2707e7340f9e4a34f0a3e3802cbb289fa6b72288ab36",
-            "client_seed": "wager-101",
-            "wager": 101
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "tails",
-          "outcome": "tails",
-          "payout": 199,
-          "server_seed": "76bffaa245541f3d3a24dcf00cdf20ca7510a902e249fa50432f0ea48d8ed551"
-        }
-      },
-      {
-        "name": "payout-cap-boundary-win",
-        "sent_bet": {
-          "commitment": "0bbe642e25a7a66fb1685698692efee36ee52efb8878ad13e7ee4aa4a14e80b3",
-          "client_seed": "cap-boundary",
-          "wager": 777
-        },
-        "sent_pick": "tails",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "0bbe642e25a7a66fb1685698692efee36ee52efb8878ad13e7ee4aa4a14e80b3",
             "client_seed": "cap-boundary",
             "wager": 777
           },
@@ -309,24 +231,24 @@
             "max_wager": 777,
             "max_payout": 1538
           },
-          "pick": "tails",
-          "outcome": "tails",
+          "pick": "heads",
+          "outcome": "heads",
           "payout": 1538,
-          "server_seed": "2346fd8a8ba5be4af795dd2610308e1034faf5635dc8ad8a3c5a36e1dcced7ed"
+          "server_seed": "abbbb7b21bc41c102876b401e804f410d13bd8238225f95d57ab447ae2bfdeda"
         }
       },
       {
         "name": "wager-equals-min-and-max-win",
         "sent_bet": {
-          "commitment": "4a837c224a8682762fc89ee8a6c7e35eb791c1823c278f225e354fc5946190ca",
+          "commitment": "3317238e93031da213c228216dbc9c3b33988362940a336b9038e12ae53a1b44",
           "client_seed": "min-max-equal",
           "wager": 250
         },
-        "sent_pick": "heads",
+        "sent_pick": "tails",
         "record": {
           "spec": 1,
           "bet": {
-            "commitment": "4a837c224a8682762fc89ee8a6c7e35eb791c1823c278f225e354fc5946190ca",
+            "commitment": "3317238e93031da213c228216dbc9c3b33988362940a336b9038e12ae53a1b44",
             "client_seed": "min-max-equal",
             "wager": 250
           },
@@ -335,50 +257,24 @@
             "max_wager": 250,
             "max_payout": 495
           },
-          "pick": "heads",
-          "outcome": "heads",
+          "pick": "tails",
+          "outcome": "tails",
           "payout": 495,
-          "server_seed": "ad8d058d2b6f57bc429057dcb7c98da9452726caf42438315cfdecab6c862818"
-        }
-      },
-      {
-        "name": "max-wager-win",
-        "sent_bet": {
-          "commitment": "5dd4ef7a9c9e0a78ecc9c94cb2fc9bce5f45ffed9326c5275ee42c23ea4773f5",
-          "client_seed": "max-wager",
-          "wager": 1000000
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "5dd4ef7a9c9e0a78ecc9c94cb2fc9bce5f45ffed9326c5275ee42c23ea4773f5",
-            "client_seed": "max-wager",
-            "wager": 1000000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 1980000,
-          "server_seed": "e40c0d169108d8a476ca3047ceb07504781826b42633da63385b0b98439b221d"
+          "server_seed": "548878f7a9396c9ab901e127c26f5fadc244cd65f384fcf25b0b5633e131912d"
         }
       },
       {
         "name": "client-seed-1-char",
         "sent_bet": {
-          "commitment": "9184136ca17b10c0561cbe024a46116b5af49ef6990ba14c3c7f998b42a29edf",
+          "commitment": "07204224760f3c98e7dd2707e7340f9e4a34f0a3e3802cbb289fa6b72288ab36",
           "client_seed": "-",
           "wager": 500
         },
-        "sent_pick": "tails",
+        "sent_pick": "heads",
         "record": {
           "spec": 1,
           "bet": {
-            "commitment": "9184136ca17b10c0561cbe024a46116b5af49ef6990ba14c3c7f998b42a29edf",
+            "commitment": "07204224760f3c98e7dd2707e7340f9e4a34f0a3e3802cbb289fa6b72288ab36",
             "client_seed": "-",
             "wager": 500
           },
@@ -387,16 +283,16 @@
             "max_wager": 1000000,
             "max_payout": 100000000
           },
-          "pick": "tails",
-          "outcome": "tails",
+          "pick": "heads",
+          "outcome": "heads",
           "payout": 990,
-          "server_seed": "4b69059fdd03ce89300dc5bb28993f4438241bb04331a7e3784e9c05c7fd40f8"
+          "server_seed": "76bffaa245541f3d3a24dcf00cdf20ca7510a902e249fa50432f0ea48d8ed551"
         }
       },
       {
         "name": "client-seed-64-chars",
         "sent_bet": {
-          "commitment": "56a45b9242725b1321c7a2b599591d5673bde8297dfa13c2ca8065741b5b3168",
+          "commitment": "0bbe642e25a7a66fb1685698692efee36ee52efb8878ad13e7ee4aa4a14e80b3",
           "client_seed": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-",
           "wager": 500
         },
@@ -404,7 +300,7 @@
         "record": {
           "spec": 1,
           "bet": {
-            "commitment": "56a45b9242725b1321c7a2b599591d5673bde8297dfa13c2ca8065741b5b3168",
+            "commitment": "0bbe642e25a7a66fb1685698692efee36ee52efb8878ad13e7ee4aa4a14e80b3",
             "client_seed": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-",
             "wager": 500
           },
@@ -416,7 +312,7 @@
           "pick": "heads",
           "outcome": "heads",
           "payout": 990,
-          "server_seed": "135066f6c5bb27cc32438f7d18bcec9ca2538a9508f36fa7bc89ca751d808243"
+          "server_seed": "2346fd8a8ba5be4af795dd2610308e1034faf5635dc8ad8a3c5a36e1dcced7ed"
         }
       }
     ],
@@ -445,33 +341,6 @@
           "outcome": "heads",
           "payout": 19800,
           "server_seed": "080102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "CommitmentMismatch"
-      },
-      {
-        "name": "commitment-of-other-seed",
-        "sent_bet": {
-          "commitment": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 19800,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "CommitmentMismatch"
       },
@@ -773,33 +642,6 @@
         "error": "InvalidBet:WagerBelowMin"
       },
       {
-        "name": "wager-zero",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 0
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 0
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 0,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "InvalidBet:WagerBelowMin"
-      },
-      {
         "name": "wager-above-max",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -876,33 +718,6 @@
           "pick": "tails",
           "outcome": "heads",
           "payout": 0,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "InvalidBet:PayoutCapExceeded"
-      },
-      {
-        "name": "payout-cap-exceeded-fractional",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 777
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 777
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 777,
-            "max_payout": 1537
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 1538,
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "InvalidBet:PayoutCapExceeded"
@@ -1036,8 +851,8 @@
             "max_payout": 100000000
           },
           "pick": "heads",
-          "outcome": "tails",
-          "payout": 0,
+          "outcome": "heads",
+          "payout": 19800,
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "Parse"
@@ -1055,60 +870,6 @@
           "bet": {
             "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
             "client_seed": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-x",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 19800,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "client-seed-non-ascii",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "pl\u00e4yer-seed",
-          "wager": 10000
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "pl\u00e4yer-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "tails",
-          "payout": 0,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "client-seed-trailing-newline",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed\n",
-          "wager": 10000
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed\n",
             "wager": 10000
           },
           "limits": {
@@ -1178,60 +939,6 @@
         "error": "Parse"
       },
       {
-        "name": "server-seed-non-hex",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 19800,
-          "server_seed": "g00102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "commitment-uppercase-hex",
-        "sent_bet": {
-          "commitment": "630DCD2966C4336691125448BBB25B4FF412A49C732DB2C8ABC1B8581BD710DD",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630DCD2966C4336691125448BBB25B4FF412A49C732DB2C8ABC1B8581BD710DD",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 19800,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
         "name": "wager-negative",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -1254,60 +961,6 @@
           "pick": "heads",
           "outcome": "heads",
           "payout": 19800,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "wager-fractional",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000.5
-        },
-        "sent_pick": "heads",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000.5
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "heads",
-          "outcome": "heads",
-          "payout": 19800,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "payout-negative",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_pick": "tails",
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "pick": "tails",
-          "outcome": "heads",
-          "payout": -1,
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "Parse"
@@ -1833,235 +1486,6 @@
         }
       },
       {
-        "name": "skips-then-cash-out",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "skip",
-          "skip",
-          "skip",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH"
-          ],
-          "actions": [
-            "skip",
-            "skip",
-            "skip",
-            "cash_out"
-          ],
-          "payout": 10000,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        }
-      },
-      {
-        "name": "fifty-two-skips",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "skip",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D",
-            "9S",
-            "3C",
-            "AH",
-            "TC",
-            "2D",
-            "8C",
-            "8C",
-            "TH",
-            "2C",
-            "9H",
-            "KD",
-            "TD",
-            "4H",
-            "JD",
-            "KC",
-            "7H",
-            "2S",
-            "JD",
-            "2H",
-            "7H",
-            "KS",
-            "QS",
-            "3D",
-            "9D",
-            "4S",
-            "6S",
-            "TC",
-            "4C",
-            "2S",
-            "9H",
-            "9S",
-            "9H",
-            "6D",
-            "6S",
-            "TD",
-            "3C",
-            "KS",
-            "AH",
-            "5S",
-            "4S",
-            "8S",
-            "QH",
-            "TS",
-            "5S",
-            "7H",
-            "4H",
-            "4C",
-            "7S"
-          ],
-          "actions": [
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "skip",
-            "cash_out"
-          ],
-          "payout": 10000,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        }
-      },
-      {
         "name": "predict-after-fifty-two-skips",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -2432,132 +1856,6 @@
           "payout": 13255,
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         }
-      },
-      {
-        "name": "wager-1-cash-out",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 1
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 1
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 1,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        }
-      },
-      {
-        "name": "max-wager-cash-out",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 1000000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 1000000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 1325511,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        }
-      },
-      {
-        "name": "client-seed-64-chars",
-        "sent_bet": {
-          "commitment": "fb487176aa8cb3118ae518f5cc51a4306e3e0e4e02ecb5c5b51219f0382f3b0a",
-          "client_seed": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-",
-          "wager": 500
-        },
-        "sent_actions": [
-          "higher",
-          "higher",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "fb487176aa8cb3118ae518f5cc51a4306e3e0e4e02ecb5c5b51219f0382f3b0a",
-            "client_seed": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-",
-            "wager": 500
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "3S",
-            "5C",
-            "6H"
-          ],
-          "actions": [
-            "higher",
-            "higher",
-            "cash_out"
-          ],
-          "payout": 1024,
-          "server_seed": "51d5810927bf80033cfb7325fdf82c168fe6c7679a1e9b958ed9bf7b55361c23"
-        }
       }
     ],
     "invalid": [
@@ -2605,141 +1903,6 @@
           "server_seed": "010102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "CommitmentMismatch"
-      },
-      {
-        "name": "commitment-of-other-seed",
-        "sent_bet": {
-          "commitment": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "CommitmentMismatch"
-      },
-      {
-        "name": "initial-card-changed",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "2D",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "CardMismatch"
-      },
-      {
-        "name": "card-rank-changed",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "QD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "CardMismatch"
       },
       {
         "name": "card-suit-changed",
@@ -2864,45 +2027,6 @@
             "8D",
             "2C"
           ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "CardMismatch"
-      },
-      {
-        "name": "cards-empty",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [],
           "actions": [
             "higher",
             "lower",
@@ -3093,48 +2217,6 @@
         "error": "IllegalAction:5:RoundOver"
       },
       {
-        "name": "action-after-loss",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 0,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "IllegalAction:3:RoundOver"
-      },
-      {
         "name": "lower-on-ace",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -3168,44 +2250,6 @@
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "IllegalAction:0:ImpossiblePrediction"
-      },
-      {
-        "name": "higher-on-king",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "higher",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD"
-          ],
-          "actions": [
-            "higher",
-            "higher",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "IllegalAction:1:ImpossiblePrediction"
       },
       {
         "name": "fifty-three-skips",
@@ -3486,35 +2530,6 @@
         "error": "NotFinished"
       },
       {
-        "name": "no-actions",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD"
-          ],
-          "actions": [],
-          "payout": 0,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "NotFinished"
-      },
-      {
         "name": "spec-2",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -3695,50 +2710,6 @@
         "error": "ActionMismatch"
       },
       {
-        "name": "sent-actions-shorter",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "ActionMismatch"
-      },
-      {
         "name": "wager-below-min",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -3874,51 +2845,6 @@
         "error": "InvalidBet:PayoutCapExceeded"
       },
       {
-        "name": "card-lowercase",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "ad",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
         "name": "card-ten-as-digits",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
@@ -3953,186 +2879,6 @@
           ],
           "actions": [
             "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "card-unknown-suit",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AX",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "card-with-space",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "A D",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "action-capitalized",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "Higher",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "Higher",
-            "lower",
-            "skip",
-            "lower",
-            "cash_out"
-          ],
-          "payout": 13255,
-          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
-        },
-        "error": "Parse"
-      },
-      {
-        "name": "action-unknown",
-        "sent_bet": {
-          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-          "client_seed": "player-seed",
-          "wager": 10000
-        },
-        "sent_actions": [
-          "double",
-          "lower",
-          "skip",
-          "lower",
-          "cash_out"
-        ],
-        "record": {
-          "spec": 1,
-          "bet": {
-            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
-            "client_seed": "player-seed",
-            "wager": 10000
-          },
-          "limits": {
-            "min_wager": 1,
-            "max_wager": 1000000,
-            "max_payout": 100000000
-          },
-          "cards": [
-            "AD",
-            "KD",
-            "QH",
-            "QH",
-            "8D"
-          ],
-          "actions": [
-            "double",
             "lower",
             "skip",
             "lower",

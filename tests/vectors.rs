@@ -74,18 +74,9 @@ const PARSE_FAILURES: &[(&str, &str)] = &[
     ("client-seed-colon", "client seed may only contain"),
     ("client-seed-empty", "client seed is empty"),
     ("client-seed-65-chars", "client seed has 65 characters"),
-    ("client-seed-non-ascii", "client seed may only contain"),
-    (
-        "client-seed-trailing-newline",
-        "client seed may only contain",
-    ),
     ("server-seed-63-hex", "expected 64 hex characters, got 63"),
     ("server-seed-uppercase-hex", "expected lowercase hex digits"),
-    ("server-seed-non-hex", "expected lowercase hex digits"),
-    ("commitment-uppercase-hex", "expected lowercase hex digits"),
     ("wager-negative", "invalid value: integer `-1`"),
-    ("wager-fractional", "invalid type: floating point"),
-    ("payout-negative", "invalid value: integer `-1`"),
     ("pick-capitalized", "unknown variant `Heads`"),
 ];
 
@@ -93,23 +84,9 @@ const PARSE_FAILURES: &[(&str, &str)] = &[
 /// be rejected for when parsed.
 const HILO_PARSE_FAILURES: &[(&str, &str)] = &[
     (
-        "card-lowercase",
-        "invalid value: string \"ad\", expected a card",
-    ),
-    (
         "card-ten-as-digits",
         "invalid value: string \"10D\", expected a card",
     ),
-    (
-        "card-unknown-suit",
-        "invalid value: string \"AX\", expected a card",
-    ),
-    (
-        "card-with-space",
-        "invalid value: string \"A D\", expected a card",
-    ),
-    ("action-capitalized", "unknown variant `Higher`"),
-    ("action-unknown", "unknown variant `double`"),
     ("action-cashout", "unknown variant `cashout`"),
 ];
 

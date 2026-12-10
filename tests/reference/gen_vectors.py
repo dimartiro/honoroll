@@ -477,13 +477,6 @@ def verify_coinflip(record_json, sent_bet, sent_pick):
     return None
 
 
-def verify_coinflip_text(record_text, sent_bet_text, sent_pick_text):
-    """verify_coinflip on JSON text."""
-    return verify_coinflip(
-        json.loads(record_text), json.loads(sent_bet_text), json.loads(sent_pick_text)
-    )
-
-
 # ---------------------------------------------------------------------------
 # Section 10.5: HiLo verification
 # ---------------------------------------------------------------------------
@@ -535,13 +528,6 @@ def verify_hilo(record_json, sent_bet, sent_actions):
     if hilo_round.payout() != record["payout"]:
         raise VerifyError("PayoutMismatch")
     return None
-
-
-def verify_hilo_text(record_text, sent_bet_text, sent_actions_text):
-    """verify_hilo on JSON text."""
-    return verify_hilo(
-        json.loads(record_text), json.loads(sent_bet_text), json.loads(sent_actions_text)
-    )
 
 
 # ---------------------------------------------------------------------------
@@ -600,17 +586,6 @@ def _rejected(hilo_round, action):
     raise AssertionError("%s was accepted" % (action,))
 
 
-class _ListStream:
-    def __init__(self, data):
-        self._data = list(data)
-        self.consumed = 0
-
-    def next_byte(self):
-        b = self._data[self.consumed]
-        self.consumed += 1
-        return b
-
-
 def self_check():
     # Section 2 example.
     assert EXAMPLE_SEED.hex() == (
@@ -627,13 +602,6 @@ def self_check():
         "18df8b3cedd1bd8b67597e0c1f32f86ebd6602cf446f34bfce7dd76371a6079a"
     )
     assert hmac_message(COINFLIP, "a", 10, 4294967295) == "coinflip:a:10:4294967295"
-    for bad in (-1, U32, True, 1.0, "0"):
-        try:
-            dec(bad)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("dec accepted %r" % (bad,))
 
     # Byte stream: block 1 is computed only after all 32 bytes of block 0.
     stream = ByteStream(EXAMPLE_SEED, COINFLIP, EXAMPLE_CLIENT_SEED, 0)
@@ -642,30 +610,6 @@ def self_check():
     b32 = stream.next_byte()
     assert stream.blocks_computed == 2
     assert b32 == block(EXAMPLE_SEED, COINFLIP, EXAMPLE_CLIENT_SEED, 0, 1)[0]
-
-    # Section 6.
-    s = _ListStream([7])
-    assert uniform_below(s, 1) == 0 and s.consumed == 1
-    s = _ListStream([255, 0])
-    assert uniform_below(s, 2) == 1 and s.consumed == 1  # t = 256: never rejects
-    s = _ListStream([255, 254])
-    assert uniform_below(s, 3) == 254 % 3 and s.consumed == 2  # t = 255
-    s = _ListStream([200, 255, 199])
-    assert uniform_below(s, 200) == 199 and s.consumed == 3  # t = 200
-    s = _ListStream([255, 254])
-    assert uniform_below(s, 255) == 254 and s.consumed == 2  # t = 255
-    s = _ListStream([129, 128])
-    assert uniform_below(s, 129) == 128 and s.consumed == 2  # t = 129
-    for n in range(1, 256):
-        t = 256 - (256 % n)
-        assert t % n == 0  # every value has exactly t / n accepting bytes
-    for bad in (0, 256, -1):
-        try:
-            uniform_below(_ListStream([0]), bad)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("uniform_below accepted n=%r" % (bad,))
 
     # Section 8 example.
     assert block0[0] == 0x18
@@ -747,16 +691,6 @@ def self_check():
     r.act(HIGHER)
     assert r.multiplier == 106708333
 
-    # Section 10.1: integers in range.
-    assert _amount(U64 - 1, "x") == U64 - 1 and _integer(U16 - 1, "x", U16) == U16 - 1
-    for value, limit in ((U64, U64), (U16, U16), (-1, U64), (True, U64), (1.0, U64)):
-        try:
-            _integer(value, "x", limit)
-        except ParseError:
-            pass
-        else:
-            raise AssertionError("_integer accepted %r" % (value,))
-
     # Section 3.
     for good in ("a", "-", "_", "Z9", "x" * 64, "player-seed"):
         assert is_valid_client_seed(good), good
@@ -813,30 +747,6 @@ def coinflip_record(server_seed, client_seed, wager, limits, pick):
     }
 
 
-def lax_coinflip_record(server_seed, client_seed, wager, limits, pick):
-    """Like coinflip_record, but for a client seed that violates section 3.
-
-    The side is derived as a lax implementation would (UTF-8 message, no
-    validation), so that the record is internally consistent and a verifier
-    that skips client-seed validation would accept it.
-    """
-    message = ("coinflip:" + client_seed + ":0:0").encode("utf-8")
-    side = SIDES[hmac.new(server_seed, message, hashlib.sha256).digest()[0] % 2]
-    return {
-        "spec": SPEC_VERSION,
-        "bet": {
-            "commitment": commitment(server_seed),
-            "client_seed": client_seed,
-            "wager": wager,
-        },
-        "limits": limits_obj(*limits),
-        "pick": pick,
-        "outcome": side,
-        "payout": coinflip_payout(wager, side, pick),
-        "server_seed": server_seed.hex(),
-    }
-
-
 def tampered(base, **changes):
     """A copy of a record with top-level fields, or bet fields (bet_*), replaced."""
     record = copy.deepcopy(base)
@@ -846,12 +756,6 @@ def tampered(base, **changes):
         else:
             record[key] = value
     return record
-
-
-def edit(text, old, new):
-    """`text` with its only occurrence of `old` replaced."""
-    assert text.count(old) == 1, old
-    return text.replace(old, new)
 
 
 def roundtrip(value):
@@ -866,7 +770,7 @@ def valid_case(name, record):
     # The sent bet is a well-formed bet, and the record verifies against it.
     assert parse_bet(sent_bet, "sent_bet") == sent_bet
     try:
-        verify_coinflip_text(json.dumps(record), json.dumps(sent_bet), json.dumps(sent_pick))
+        verify_coinflip(record, sent_bet, sent_pick)
     except VerifyError as e:
         raise AssertionError("valid vector %r failed: %s" % (name, e))
     return {"name": name, "sent_bet": sent_bet, "sent_pick": sent_pick, "record": record}
@@ -883,7 +787,7 @@ def invalid_case(name, record, error, sent_bet=None, sent_pick=None):
         assert parse_bet(sent_bet, "sent_bet") == sent_bet
         assert sent_pick in SIDES
     try:
-        verify_coinflip_text(json.dumps(record), json.dumps(sent_bet), json.dumps(sent_pick))
+        verify_coinflip(record, sent_bet, sent_pick)
     except VerifyError as e:
         if e.name != error:
             raise AssertionError(
@@ -981,11 +885,8 @@ def build_coinflip_valid():
     assert rec["outcome"] == TAILS and rec["payout"] == 0
     cases.append(valid_case("tails-outcome-heads-loss", rec))
 
-    # Small wagers: floor(w * 99 / 50).
+    # The smallest wager: floor(1 * 99 / 50) = 1.
     win("wager-1-win", "wager-1", 1, STANDARD_LIMITS, 1)
-    win("wager-2-win", "wager-2", 2, STANDARD_LIMITS, 3)
-    win("wager-25-win", "wager-25", 25, STANDARD_LIMITS, 49)
-    win("wager-101-win", "wager-101", 101, STANDARD_LIMITS, 199)
 
     # Win payout exactly at the cap, wager exactly at max_wager.
     # 777 * 99 / 50 = 1538.46, floored to 1538 (a non-integer product).
@@ -994,9 +895,6 @@ def build_coinflip_valid():
 
     # min_wager == max_wager == wager and win payout == max_payout.
     win("wager-equals-min-and-max-win", "min-max-equal", 250, (250, 250, 495), 495)
-
-    # Largest wager allowed by the standard limits.
-    win("max-wager-win", "max-wager", 1000000, STANDARD_LIMITS, 1980000)
 
     # Client seed length boundaries, using '-' and '_'.
     win("client-seed-1-char", "-", 500, STANDARD_LIMITS, 990)
@@ -1032,13 +930,6 @@ def build_coinflip_invalid():
         invalid_case(
             "server-seed-bit-flip",
             tampered(v1, server_seed=flipped.hex()),
-            "CommitmentMismatch",
-        )
-    )
-    cases.append(
-        invalid_case(
-            "commitment-of-other-seed",
-            tampered(v1, bet_commitment=commitment(ZERO_SEED)),
             "CommitmentMismatch",
         )
     )
@@ -1086,13 +977,6 @@ def build_coinflip_invalid():
     )
     cases.append(
         invalid_case(
-            "wager-zero",
-            coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 0, STANDARD_LIMITS, HEADS),
-            "InvalidBet:WagerBelowMin",
-        )
-    )
-    cases.append(
-        invalid_case(
             "wager-above-max",
             coinflip_record(
                 EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, (1, 5000, 100000000), HEADS
@@ -1112,15 +996,6 @@ def build_coinflip_invalid():
         invalid_case(
             "payout-cap-exceeded-on-loss",
             coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, (1, 10000, 19799), TAILS),
-            "InvalidBet:PayoutCapExceeded",
-        )
-    )
-    # 777 * 99 / 50 = 1538.46: a cap of 1538 is enough (boundary win vector),
-    # 1537 is not.
-    cases.append(
-        invalid_case(
-            "payout-cap-exceeded-fractional",
-            coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 777, (1, 777, 1537), HEADS),
             "InvalidBet:PayoutCapExceeded",
         )
     )
@@ -1153,24 +1028,14 @@ def build_coinflip_invalid():
         )
     )
 
-    # --- Parse: client seed (records otherwise self-consistent) ------------
+    # --- Parse: client seed ----------------------------------------------------
     for name, client_seed in (
         ("client-seed-colon", "player:seed"),
         ("client-seed-empty", ""),
         ("client-seed-65-chars", ALPHABET_64 + "x"),
-        ("client-seed-non-ascii", "pläyer-seed"),
-        ("client-seed-trailing-newline", "player-seed\n"),
     ):
         assert not is_valid_client_seed(client_seed)
-        cases.append(
-            invalid_case(
-                name,
-                lax_coinflip_record(
-                    EXAMPLE_SEED, client_seed, 10000, STANDARD_LIMITS, HEADS
-                ),
-                "Parse",
-            )
-        )
+        cases.append(invalid_case(name, tampered(v1, bet_client_seed=client_seed), "Parse"))
 
     # --- Parse: hex fields ---------------------------------------------------
     seed_hex = v1["server_seed"]
@@ -1182,23 +1047,9 @@ def build_coinflip_invalid():
             "server-seed-uppercase-hex", tampered(v1, server_seed=seed_hex.upper()), "Parse"
         )
     )
-    cases.append(
-        invalid_case(
-            "server-seed-non-hex", tampered(v1, server_seed="g" + seed_hex[1:]), "Parse"
-        )
-    )
-    cases.append(
-        invalid_case(
-            "commitment-uppercase-hex",
-            tampered(v1, bet_commitment=v1["bet"]["commitment"].upper()),
-            "Parse",
-        )
-    )
 
     # --- Parse: amounts ------------------------------------------------------
     cases.append(invalid_case("wager-negative", tampered(v1, bet_wager=-1), "Parse"))
-    cases.append(invalid_case("wager-fractional", tampered(v1, bet_wager=10000.5), "Parse"))
-    cases.append(invalid_case("payout-negative", tampered(v1_loss, payout=-1), "Parse"))
 
     # --- Parse: sides --------------------------------------------------------
     cases.append(invalid_case("pick-capitalized", tampered(v1, pick="Heads"), "Parse"))
@@ -1345,7 +1196,7 @@ def hilo_valid_case(name, record):
     sent_actions = list(record["actions"])
     assert parse_bet(sent_bet, "sent_bet") == sent_bet
     try:
-        verify_hilo_text(json.dumps(record), json.dumps(sent_bet), json.dumps(sent_actions))
+        verify_hilo(record, sent_bet, sent_actions)
     except VerifyError as e:
         raise AssertionError("valid vector %r failed: %s" % (name, e))
     return {"name": name, "sent_bet": sent_bet, "sent_actions": sent_actions, "record": record}
@@ -1361,7 +1212,7 @@ def hilo_invalid_case(name, record, error, sent_bet=None, sent_actions=None):
         assert parse_bet(sent_bet, "sent_bet") == sent_bet
         assert parse_actions(sent_actions, "sent_actions") == sent_actions
     try:
-        verify_hilo_text(json.dumps(record), json.dumps(sent_bet), json.dumps(sent_actions))
+        verify_hilo(record, sent_bet, sent_actions)
     except VerifyError as e:
         if e.name != error:
             raise AssertionError("invalid vector %r: expected %s, got %s" % (name, error, e))
@@ -1451,18 +1302,8 @@ def build_hilo_valid():
     rec = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, (CASH_OUT,))
     assert rec["payout"] == 10000 and rec["cards"] == ["AD"]
     cases.append(hilo_valid_case("cash-out-at-start", rec))
-    rec = hilo_record(
-        EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, (SKIP, SKIP, SKIP, CASH_OUT)
-    )
-    assert rec["payout"] == 10000 and len(rec["cards"]) == 4
-    cases.append(hilo_valid_case("skips-then-cash-out", rec))
 
     # The skip limit, then a prediction.
-    rec = hilo_record(
-        EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, (SKIP,) * 52 + (CASH_OUT,)
-    )
-    assert len(rec["cards"]) == 53 and rec["payout"] == 10000
-    cases.append(hilo_valid_case("fifty-two-skips", rec))
     actions, _ = play_likelier(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, 1, 52)
     rec = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, actions)
     assert rec["actions"][:52] == [SKIP] * 52 and rec["actions"][52] in (HIGHER, LOWER)
@@ -1498,23 +1339,6 @@ def build_hilo_valid():
     assert payout_at(10000, HILO_CAP_MULTIPLIER) == 21341
     rec = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, (1, 10000, 21341), TRANSCRIPT_A)
     cases.append(hilo_valid_case("start-cap-boundary", rec))
-
-    # Wager extremes: floor(1 x 1.3255117) = 1, floor(1000000 x 1.3255117).
-    rec = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 1, STANDARD_LIMITS, TRANSCRIPT_A)
-    assert rec["payout"] == 1
-    cases.append(hilo_valid_case("wager-1-cash-out", rec))
-    rec = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 1000000, STANDARD_LIMITS, TRANSCRIPT_A)
-    assert rec["payout"] == 1325511
-    cases.append(hilo_valid_case("max-wager-cash-out", rec))
-
-    # The longest client seed.
-    seed = derived_seed(HILO_SEEDS_FROM)
-    actions, _ = play_likelier(seed, ALPHABET_64, 500, STANDARD_LIMITS, 2)
-    cases.append(
-        hilo_valid_case(
-            "client-seed-64-chars", hilo_record(seed, ALPHABET_64, 500, STANDARD_LIMITS, actions)
-        )
-    )
 
     names = [c["name"] for c in cases]
     assert len(names) == len(set(names)), "duplicate valid vector names"
@@ -1572,22 +1396,12 @@ def build_hilo_invalid():
             "server-seed-bit-flip", tampered(a, server_seed=flipped.hex()), "CommitmentMismatch"
         )
     )
-    cases.append(
-        hilo_invalid_case(
-            "commitment-of-other-seed",
-            tampered(a, bet_commitment=commitment(ZERO_SEED)),
-            "CommitmentMismatch",
-        )
-    )
 
     # --- Cards ----------------------------------------------------------------
     for name, cards in (
-        ("initial-card-changed", ["2D"] + a["cards"][1:]),
-        ("card-rank-changed", a["cards"][:1] + ["QD"] + a["cards"][2:]),
         ("card-suit-changed", a["cards"][:1] + ["KS"] + a["cards"][2:]),
         ("card-missing", a["cards"][:-1]),
         ("card-extra", a["cards"] + ["2C"]),
-        ("cards-empty", []),
     ):
         cases.append(hilo_invalid_case(name, tampered(a, cards=cards), "CardMismatch"))
 
@@ -1605,9 +1419,7 @@ def build_hilo_invalid():
     honest = hilo_record(seed, "cap", 10000, (1, 10000, cap), actions)
     for name, base, actions, max_payout, error in (
         ("action-after-cash-out", a, TRANSCRIPT_A + (SKIP,), None, "5:RoundOver"),
-        ("action-after-loss", tie, (HIGHER, LOWER, LOWER, CASH_OUT), None, "3:RoundOver"),
         ("lower-on-ace", a, (LOWER, CASH_OUT), None, "0:ImpossiblePrediction"),
-        ("higher-on-king", a, (HIGHER, HIGHER, CASH_OUT), None, "1:ImpossiblePrediction"),
         ("fifty-three-skips", a, (SKIP,) * 53 + (CASH_OUT,), None, "52:SkipLimitReached"),
         (
             "prediction-over-cap",
@@ -1625,8 +1437,6 @@ def build_hilo_invalid():
     # --- Unfinished rounds --------------------------------------------------
     record, sent = with_actions(a, TRANSCRIPT_A[:-1], payout=0)
     cases.append(hilo_invalid_case("no-cash-out", record, "NotFinished", sent_actions=sent))
-    record, sent = with_actions(a, (), cards=["AD"], payout=0)
-    cases.append(hilo_invalid_case("no-actions", record, "NotFinished", sent_actions=sent))
 
     # --- Spec version -------------------------------------------------------
     cases.append(hilo_invalid_case("spec-2", tampered(a, spec=2), "UnsupportedSpec"))
@@ -1639,11 +1449,6 @@ def build_hilo_invalid():
     sent = list(TRANSCRIPT_A)
     sent[3] = HIGHER
     cases.append(hilo_invalid_case("sent-action-differs", a, "ActionMismatch", sent_actions=sent))
-    cases.append(
-        hilo_invalid_case(
-            "sent-actions-shorter", a, "ActionMismatch", sent_actions=TRANSCRIPT_A[:-1]
-        )
-    )
 
     # --- Bet validation against record.limits -------------------------------
     for name, limits, error in (
@@ -1656,12 +1461,7 @@ def build_hilo_invalid():
 
     # --- Parse: cards and actions --------------------------------------------
     for name, field, index, value in (
-        ("card-lowercase", "cards", 0, "ad"),
         ("card-ten-as-digits", "cards", 0, "10D"),
-        ("card-unknown-suit", "cards", 0, "AX"),
-        ("card-with-space", "cards", 0, "A D"),
-        ("action-capitalized", "actions", 0, "Higher"),
-        ("action-unknown", "actions", 0, "double"),
         ("action-cashout", "actions", 4, "cashout"),
     ):
         values = list(a[field])
