@@ -856,18 +856,43 @@ mod tests {
 
     #[test]
     fn predictions_stay_within_the_cap() {
-        // The start check needs a cap of 21341 (10000 × 2.13416666), so the
-        // first prediction always fits: the cap binds later. On 8D, after the
-        // first four actions of the example (M = 1.32551170), lower (w = 7)
-        // would reach 2.42473961, a payout of 24247, and higher (w = 5)
-        // 3.39463546, a payout of 33946.
-        let on_8d = |cap| {
+        // The start check only makes room for one win with w = 6 (10000 ×
+        // 2.13416666 = 21341), so on the first card the cap can reject the
+        // prediction with w < 6 while the other one (w >= 6) fits. Client seed
+        // "first" starts on 9H: higher (w = 4) would pay 32012, lower (w = 8)
+        // 16006.
+        let on_first_card = |cap| {
+            let seed = ServerSeed::from_secret_bytes(example_bytes());
+            let mut bet = example_bet(&seed, 10_000);
+            bet.client_seed = "first".parse().unwrap();
+            let round = start(seed, bet, limits(1, 10_000, cap)).unwrap();
+            assert_eq!(round.current_card().to_string(), "9H");
+            round
+        };
+        let mut round = on_first_card(21_341);
+        assert_rejected(&mut round, HIGHER, ActionError::PayoutCapExceeded);
+        assert_eq!(
+            round.quote(Prediction::Lower).map(|q| q.payout),
+            Ok(Amount::new(16_006))
+        );
+        assert_eq!(
+            on_first_card(32_012)
+                .quote(Prediction::Higher)
+                .map(|q| q.payout),
+            Ok(Amount::new(32_012))
+        );
+
+        // After wins both can be over the cap. On 8D, after the first four
+        // actions of the example (M = 1.32551170), lower (w = 7) would reach
+        // 2.42473961, a payout of 24247, and higher (w = 5) 3.39463546, a
+        // payout of 33946.
+        let after_wins = |cap| {
             let mut round = example_round(10_000, limits(1, 10_000, cap));
             play(&mut round, &TRANSCRIPT_A[..4]);
             assert_eq!(round.current_card().to_string(), "8D");
             round
         };
-        let mut round = on_8d(24_246);
+        let mut round = after_wins(24_246);
         for (prediction, action) in [(Prediction::Lower, LOWER), (Prediction::Higher, HIGHER)] {
             assert_eq!(round.quote(prediction), Err(ActionError::PayoutCapExceeded));
             assert_rejected(&mut round, action, ActionError::PayoutCapExceeded);
@@ -875,7 +900,7 @@ mod tests {
         // Cashing out is always within the cap.
         assert_eq!(round.cash_out_value(), Amount::new(13_255));
 
-        let round = on_8d(24_247);
+        let round = after_wins(24_247);
         let quote = round.quote(Prediction::Lower).unwrap();
         assert_eq!(quote.multiplier.raw(), 242_473_961);
         assert_eq!(quote.payout, Amount::new(24_247));
