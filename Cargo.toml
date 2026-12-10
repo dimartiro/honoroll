@@ -32,6 +32,7 @@ panic = "deny"
 float_arithmetic = "deny"
 
 [dev-dependencies]
+proptest = "1"
 serde_json = "1"
 
 [features]
