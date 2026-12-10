@@ -9,7 +9,7 @@
 )]
 
 use honoroll_games::coinflip::{self, CoinflipRecord, Side};
-use honoroll_games::hilo::{self, Action, HiLoRecord, HiLoRound, Prediction, Status, Step};
+use honoroll_games::hilo::{self, Action, HiLoRecord, HiLoRound, Prediction, Status};
 use honoroll_games::{
     ActionError, Amount, Bet, BetError, Card, ClientSeed, Limits, Multiplier, RevealedSeed,
     ServerSeed, VerifyError,
@@ -399,18 +399,18 @@ proptest! {
             }
 
             let before = snapshot(&round);
-            let step = round.act(action);
+            let result = round.act(action);
             if let Some(error) = rejection {
-                prop_assert_eq!(step, Err(error));
+                prop_assert_eq!(result, Err(error));
                 prop_assert_eq!(snapshot(&round), before);
                 continue;
             }
             accepted.push(action);
-            let expected = match action {
+            prop_assert_eq!(result, Ok(()));
+            match action {
                 Action::Skip => {
                     skips += 1;
                     cards.push(card(cards.len()));
-                    Step::Skipped { card: *cards.last().unwrap() }
                 }
                 Action::Predict(p) => {
                     let next = card(cards.len());
@@ -421,18 +421,12 @@ proptest! {
                     };
                     if won {
                         m = next_multiplier(m, winning_ranks(rank, p));
-                        Step::Won { card: next, multiplier: Multiplier::from_raw(m) }
                     } else {
                         status = Status::Lost;
-                        Step::Lost { card: next }
                     }
                 }
-                Action::CashOut => {
-                    status = Status::CashedOut;
-                    Step::CashedOut { payout: Amount::new(u64::try_from(payout_at(wager, m)).unwrap()) }
-                }
-            };
-            prop_assert_eq!(step, Ok(expected));
+                Action::CashOut => status = Status::CashedOut,
+            }
             prop_assert_eq!(round.cards(), &cards[..]);
             prop_assert_eq!(round.multiplier().raw(), m);
             prop_assert_eq!(round.status(), status);

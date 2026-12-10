@@ -10,7 +10,7 @@
 //! The round of the spec's example (§9.4), from start to verification:
 //!
 //! ```
-//! use honoroll_games::hilo::{self, Action, Prediction, Step};
+//! use honoroll_games::hilo::{self, Action, Prediction};
 //! use honoroll_games::{Amount, Bet, Limits, ServerSeed};
 //!
 //! let seed = ServerSeed::from_secret_bytes(core::array::from_fn(|i| i as u8));
@@ -26,8 +26,9 @@
 //! // What a win would reach, before predicting: 12 of 13 ranks are higher.
 //! let quote = round.quote(Prediction::Higher)?;
 //! assert_eq!(quote.multiplier.to_string(), "1.06708333");
-//! let step = round.act(Action::Predict(Prediction::Higher))?;
-//! assert!(matches!(step, Step::Won { .. }));
+//! round.act(Action::Predict(Prediction::Higher))?;
+//! assert_eq!(round.current_card().to_string(), "KD"); // higher: a win
+//! assert_eq!(round.multiplier(), quote.multiplier);
 //!
 //! round.act(Prediction::Lower.into())?;
 //! round.act(Action::Skip)?;
@@ -188,33 +189,6 @@ pub struct Quote {
     pub payout: Amount,
 }
 
-/// What an accepted action did.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum Step {
-    /// The card was skipped: `card` is the new card.
-    Skipped {
-        /// The card drawn.
-        card: Card,
-    },
-    /// The prediction won and the round goes on.
-    Won {
-        /// The card drawn.
-        card: Card,
-        /// The round's new multiplier.
-        multiplier: Multiplier,
-    },
-    /// The prediction lost (a tie included) and the round is over.
-    Lost {
-        /// The card drawn.
-        card: Card,
-    },
-    /// The player cashed out and the round is over.
-    CashedOut {
-        /// What the player gets back, stake included.
-        payout: Amount,
-    },
-}
-
 /// The round of §9.3, without its seed: what playing and verifying both run.
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct State {
@@ -273,17 +247,15 @@ impl State {
 
     /// Applies `action`, drawing with `draw(step)`; a rejected action
     /// changes nothing and draws nothing.
-    fn act(&mut self, action: Action, draw: impl FnOnce(u32) -> Card) -> Result<Step, ActionError> {
-        let step = match action {
+    fn act(&mut self, action: Action, draw: impl FnOnce(u32) -> Card) -> Result<(), ActionError> {
+        match action {
             Action::Skip => {
                 self.ensure_open()?;
                 if self.skips >= MAX_SKIPS {
                     return Err(ActionError::SkipLimitReached);
                 }
                 self.skips = self.skips.saturating_add(1);
-                Step::Skipped {
-                    card: self.draw(draw),
-                }
+                self.draw(draw);
             }
             Action::Predict(prediction) => {
                 let quote = self.quote(prediction)?;
@@ -292,25 +264,17 @@ impl State {
                 if prediction.wins(current, card.rank) {
                     self.multiplier = quote.multiplier;
                     self.cash_out_value = quote.payout;
-                    Step::Won {
-                        card,
-                        multiplier: quote.multiplier,
-                    }
                 } else {
                     self.status = Status::Lost;
-                    Step::Lost { card }
                 }
             }
             Action::CashOut => {
                 self.ensure_open()?;
                 self.status = Status::CashedOut;
-                Step::CashedOut {
-                    payout: self.cash_out_value,
-                }
             }
-        };
+        }
         self.actions.push(action);
-        Ok(step)
+        Ok(())
     }
 
     fn draw(&mut self, draw: impl FnOnce(u32) -> Card) -> Card {
@@ -361,13 +325,14 @@ pub struct HiLoRound {
 }
 
 impl HiLoRound {
-    /// Applies an action (§9.3).
+    /// Applies an action (§9.3). The card it drew, the multiplier and the
+    /// status are then those of the round.
     ///
     /// # Errors
     ///
     /// [`ActionError`] if the rules reject it, in which case nothing changes
     /// and no card is drawn.
-    pub fn act(&mut self, action: Action) -> Result<Step, ActionError> {
+    pub fn act(&mut self, action: Action) -> Result<(), ActionError> {
         let Self {
             seed, bet, state, ..
         } = self;
@@ -383,18 +348,6 @@ impl HiLoRound {
     /// The [`ActionError`] that [`act`](Self::act) would return for it.
     pub fn quote(&self, prediction: Prediction) -> Result<Quote, ActionError> {
         self.state.quote(prediction)
-    }
-
-    /// The bet the round was started with.
-    #[must_use]
-    pub const fn bet(&self) -> &Bet {
-        &self.bet
-    }
-
-    /// The house limits in force.
-    #[must_use]
-    pub const fn limits(&self) -> &Limits {
-        &self.limits
     }
 
     /// The cards drawn so far, card 0 first.
@@ -700,15 +653,9 @@ mod tests {
                 Action::Predict(prediction) => Some(round.quote(*prediction).unwrap()),
                 _ => None,
             };
-            let step = round.act(*action).unwrap();
+            round.act(*action).unwrap();
             if let Some(quote) = quote {
-                assert_eq!(
-                    step,
-                    Step::Won {
-                        card: round.current_card(),
-                        multiplier: quote.multiplier
-                    }
-                );
+                assert_eq!(round.multiplier(), quote.multiplier);
                 assert_eq!(round.cash_out_value(), quote.payout);
             }
             multipliers.push(round.multiplier().raw());
@@ -721,12 +668,7 @@ mod tests {
         assert_eq!(round.payout(), None);
         assert_eq!(round.skips_left(), 51);
 
-        assert_eq!(
-            round.act(Action::CashOut),
-            Ok(Step::CashedOut {
-                payout: Amount::new(13_255)
-            })
-        );
+        round.act(Action::CashOut).unwrap();
         assert_eq!(round.status(), Status::CashedOut);
         assert_eq!(round.payout(), Some(Amount::new(13_255)));
 
@@ -747,12 +689,8 @@ mod tests {
         let mut round = example_round(10_000, standard_limits());
         play(&mut round, &[HIGHER, LOWER]);
         assert_eq!(round.current_card().to_string(), "QH");
-        assert_eq!(
-            round.act(LOWER),
-            Ok(Step::Lost {
-                card: "QH".parse().unwrap()
-            })
-        );
+        round.act(LOWER).unwrap();
+        assert_eq!(round.current_card().to_string(), "QH");
         assert_eq!(round.status(), Status::Lost);
         assert_eq!(round.payout(), Some(Amount::ZERO));
         for action in [Action::Skip, HIGHER, LOWER, Action::CashOut] {
@@ -769,12 +707,8 @@ mod tests {
         let mut round = example_round(10_000, standard_limits());
         play(&mut round, &[Action::Skip; 10]);
         assert_eq!(round.current_card().to_string(), "8C");
-        assert_eq!(
-            round.act(HIGHER),
-            Ok(Step::Lost {
-                card: "8C".parse().unwrap()
-            })
-        );
+        round.act(HIGHER).unwrap();
+        assert_eq!(round.current_card().to_string(), "8C");
         assert_eq!(round.payout(), Some(Amount::ZERO));
     }
 
@@ -806,12 +740,8 @@ mod tests {
     #[test]
     fn cashing_out_before_a_win_returns_the_wager() {
         let mut round = example_round(10_000, standard_limits());
-        assert_eq!(
-            round.act(Action::CashOut),
-            Ok(Step::CashedOut {
-                payout: Amount::new(10_000)
-            })
-        );
+        round.act(Action::CashOut).unwrap();
+        assert_eq!(round.payout(), Some(Amount::new(10_000)));
         let record = round.into_record().unwrap();
         assert_eq!(written(&record.cards), "AD");
         assert_eq!(verify(&record, &record.bet, &[Action::CashOut]), Ok(()));
