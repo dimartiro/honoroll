@@ -11,6 +11,14 @@ Python 3 standard library, and prints the vectors to stdout:
 Before anything is printed, every valid vector is verified with the verifier
 below and every invalid vector must fail with exactly its expected error, so a
 wrong expectation makes the generator crash instead of emitting a bad vector.
+Every vector is checked as JSON text, parsed under the rules of section 9.1.
+
+Coinflip vector groups:
+  valid         records that verify against the bet and pick that were sent;
+  invalid       records that fail with the given error;
+  invalid_json  records as JSON text that must be rejected when parsed: shapes
+                that only exist as text (such as a repeated member name) or
+                that a lenient parser would read as a valid record.
 
 Error names used in the vectors:
   UnsupportedSpec, BetMismatch, PickMismatch, CommitmentMismatch,
@@ -34,7 +42,9 @@ TAILS = "tails"
 SIDES = (HEADS, TAILS)  # uniform_below(2): 0 -> heads, 1 -> tails (section 8)
 GAMES = ("coinflip", "hilo")  # section 5
 COINFLIP = "coinflip"
+U16 = 1 << 16
 U32 = 1 << 32
+U64 = 1 << 64
 
 
 class VerifyError(Exception):
@@ -200,18 +210,17 @@ def _object(value, fields, what):
     return value
 
 
-def _integer(value, what):
+def _integer(value, what, limit):
     # JSON integers only: no booleans, no floats (not even integral ones).
     if type(value) is not int:
         raise ParseError("%s must be a JSON integer" % what)
+    if not 0 <= value < limit:
+        raise ParseError("%s must be in [0, %d)" % (what, limit))
     return value
 
 
 def _amount(value, what):
-    _integer(value, what)
-    if value < 0:
-        raise ParseError("%s must not be negative" % what)
-    return value
+    return _integer(value, what, U64)
 
 
 def _hex32(value, what):
@@ -260,7 +269,7 @@ def parse_coinflip_record(value):
         "record",
     )
     return {
-        "spec": _integer(value["spec"], "spec"),
+        "spec": _integer(value["spec"], "spec", U16),
         "bet": parse_bet(value["bet"], "bet"),
         "limits": parse_limits(value["limits"]),
         "pick": _side(value["pick"], "pick"),
@@ -270,14 +279,56 @@ def parse_coinflip_record(value):
     }
 
 
+def _reject_repeated_names(pairs):
+    names = [name for name, _ in pairs]
+    if len(names) != len(set(names)):
+        raise ParseError("a member name is repeated")
+    return dict(pairs)
+
+
+def _unsigned_integer(literal):
+    # Only called for integer literals. The JSON grammar already rules out a
+    # leading '+' and leading zeros, so a '-' (including "-0") is what is left.
+    if literal.startswith("-"):
+        raise ParseError("integers have no sign: %s" % literal)
+    return int(literal)
+
+
+def _no_fraction_or_exponent(literal):
+    raise ParseError("numbers have no fraction or exponent: %s" % literal)
+
+
+def _not_json(literal):
+    raise ParseError("%s is not JSON" % literal)
+
+
+def load_json(text):
+    """JSON text, with the number and member-name rules of section 9.1."""
+    try:
+        return json.loads(
+            text,
+            object_pairs_hook=_reject_repeated_names,
+            parse_int=_unsigned_integer,
+            parse_float=_no_fraction_or_exponent,
+            parse_constant=_not_json,
+        )
+    except json.JSONDecodeError as e:
+        raise ParseError("not JSON: %s" % e)
+
+
 # ---------------------------------------------------------------------------
 # Section 9.2: Coinflip verification
 # ---------------------------------------------------------------------------
 
 
 def verify_coinflip(record_json, sent_bet, sent_pick):
-    """Returns None if the record verifies, else raises VerifyError."""
+    """Returns None if the record verifies, else raises VerifyError.
+
+    Takes parsed JSON values; the record, and the bet and pick the player sent,
+    must all be valid (section 9.1)."""
     record = parse_coinflip_record(record_json)
+    sent_bet = parse_bet(sent_bet, "sent_bet")
+    sent_pick = _side(sent_pick, "sent_pick")
     # 1.
     if record["spec"] != SPEC_VERSION:
         raise VerifyError("UnsupportedSpec")
@@ -302,6 +353,11 @@ def verify_coinflip(record_json, sent_bet, sent_pick):
     if coinflip_payout(record["bet"]["wager"], side, record["pick"]) != record["payout"]:
         raise VerifyError("PayoutMismatch")
     return None
+
+
+def verify_coinflip_text(record_text, sent_bet_text, sent_pick_text):
+    """verify_coinflip on JSON text, parsed with load_json."""
+    return verify_coinflip(load_json(record_text), load_json(sent_bet_text), load_json(sent_pick_text))
 
 
 # ---------------------------------------------------------------------------
@@ -403,6 +459,24 @@ def self_check():
     assert coinflip_payout(10000, HEADS, HEADS) == 19800
     assert coinflip_payout(10000, HEADS, TAILS) == 0
 
+    # Section 9.1: JSON text rules.
+    assert load_json('{"a": 0, "b": [18446744073709551615]}') == {"a": 0, "b": [U64 - 1]}
+    for bad in ('{"a": 1, "a": 1}', "-0", "-1", "1e4", "1.0", "NaN", "-Infinity", "{", ""):
+        try:
+            load_json(bad)
+        except ParseError:
+            pass
+        else:
+            raise AssertionError("load_json accepted %r" % (bad,))
+    assert _amount(U64 - 1, "x") == U64 - 1 and _integer(U16 - 1, "x", U16) == U16 - 1
+    for value, limit in ((U64, U64), (U16, U16), (-1, U64), (True, U64), (1.0, U64)):
+        try:
+            _integer(value, "x", limit)
+        except ParseError:
+            pass
+        else:
+            raise AssertionError("_integer accepted %r" % (value,))
+
     # Section 3.
     for good in ("a", "-", "_", "Z9", "x" * 64, "player-seed"):
         assert is_valid_client_seed(good), good
@@ -495,7 +569,7 @@ def valid_case(name, record):
     # The sent bet is a well-formed bet, and the record verifies against it.
     assert parse_bet(sent_bet, "sent_bet") == sent_bet
     try:
-        verify_coinflip(record, sent_bet, sent_pick)
+        verify_coinflip_text(json.dumps(record), json.dumps(sent_bet), json.dumps(sent_pick))
     except VerifyError as e:
         raise AssertionError("valid vector %r failed: %s" % (name, e))
     return {"name": name, "sent_bet": sent_bet, "sent_pick": sent_pick, "record": record}
@@ -512,7 +586,7 @@ def invalid_case(name, record, error, sent_bet=None, sent_pick=None):
         assert parse_bet(sent_bet, "sent_bet") == sent_bet
         assert sent_pick in SIDES
     try:
-        verify_coinflip(record, sent_bet, sent_pick)
+        verify_coinflip_text(json.dumps(record), json.dumps(sent_bet), json.dumps(sent_pick))
     except VerifyError as e:
         if e.name != error:
             raise AssertionError(
@@ -913,6 +987,55 @@ def build_coinflip_invalid():
     return cases
 
 
+def build_coinflip_invalid_json():
+    win = coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, HEADS)
+    loss = coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, TAILS)
+    win_text, loss_text = json.dumps(win), json.dumps(loss)
+    # Both are valid records as text.
+    verify_coinflip_text(win_text, json.dumps(win["bet"]), json.dumps(HEADS))
+    verify_coinflip_text(loss_text, json.dumps(loss["bet"]), json.dumps(TAILS))
+
+    def edit(text, old, new):
+        assert text.count(old) == 1, old
+        return text.replace(old, new)
+
+    cases = [
+        # The field values in order: what serde reads as a struct.
+        ("record-not-object", json.dumps(list(win.values()))),
+        ("bet-not-object", edit(win_text, json.dumps(win["bet"]), json.dumps(list(win["bet"].values())))),
+        (
+            "limits-not-object",
+            edit(win_text, json.dumps(win["limits"]), json.dumps(list(win["limits"].values()))),
+        ),
+        ("pick-not-string", edit(win_text, '"pick": "heads"', '"pick": {"heads": null}')),
+        # A loss with two payouts: a parser keeping the first would pay 19800.
+        ("payout-repeated", edit(loss_text, '"payout": 0', '"payout": 19800, "payout": 0')),
+        ("wager-repeated", edit(win_text, '"wager": 10000', '"wager": 10000, "wager": 10000')),
+        ("payout-minus-zero", edit(loss_text, '"payout": 0', '"payout": -0')),
+        ("wager-exponent", edit(win_text, '"wager": 10000', '"wager": 1e4')),
+        ("wager-fraction", edit(win_text, '"wager": 10000', '"wager": 10000.0')),
+        (
+            "max-payout-2-64",
+            edit(win_text, '"max_payout": 100000000', '"max_payout": 18446744073709551616'),
+        ),
+        ("spec-2-16", edit(win_text, '"spec": 1', '"spec": 65536')),
+        ("spec-negative", edit(win_text, '"spec": 1', '"spec": -1')),
+        ("spec-string", edit(win_text, '"spec": 1', '"spec": "1"')),
+    ]
+    out = []
+    for name, text in cases:
+        try:
+            parse_coinflip_record(load_json(text))
+        except ParseError:
+            pass
+        else:
+            raise AssertionError("invalid_json vector %r parsed" % (name,))
+        out.append({"name": name, "json": text, "error": "Parse"})
+    names = [c["name"] for c in out]
+    assert len(names) == len(set(names)), "duplicate invalid_json vector names"
+    return out
+
+
 def main():
     self_check()
     valid = build_coinflip_valid()
@@ -924,7 +1047,11 @@ def main():
         "generator": GENERATOR,
         "commitments": build_commitments(),
         "hmac_blocks": build_hmac_blocks(),
-        "coinflip": {"valid": valid, "invalid": invalid},
+        "coinflip": {
+            "valid": valid,
+            "invalid": invalid,
+            "invalid_json": build_coinflip_invalid_json(),
+        },
     }
     sys.stdout.write(json.dumps(vectors, indent=2) + "\n")
 

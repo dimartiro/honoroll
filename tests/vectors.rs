@@ -4,6 +4,7 @@
 
 #![allow(
     clippy::unwrap_used,
+    clippy::panic,
     reason = "test helpers: a failure is a test failure"
 )]
 
@@ -25,8 +26,21 @@ fn name(case: &Value) -> &str {
     case["name"].as_str().unwrap()
 }
 
+/// Parses from JSON text, as a verifier reads a record. (A `Value` has already
+/// dropped all but the last of a repeated member name.)
 fn parse<T: serde::de::DeserializeOwned>(value: &Value) -> Result<T, serde_json::Error> {
-    serde_json::from_value(value.clone())
+    serde_json::from_str(&value.to_string())
+}
+
+/// The reason a vector must fail to parse for, from `table`.
+fn reason<'a>(table: &[(&str, &'a str)], name: &str) -> &'a str {
+    table
+        .iter()
+        .find(|(vector, _)| *vector == name)
+        .map_or_else(
+            || panic!("{name}: add its reason to the table"),
+            |(_, reason)| reason,
+        )
 }
 
 /// The error names used by the reference implementation.
@@ -72,6 +86,33 @@ const PARSE_FAILURES: &[(&str, &str)] = &[
     ("pick-capitalized", "unknown variant `Heads`"),
 ];
 
+/// Records given as JSON text that must fail to parse, and the reason each
+/// must be rejected for.
+const JSON_FAILURES: &[(&str, &str)] = &[
+    (
+        "record-not-object",
+        "invalid type: sequence, expected an object",
+    ),
+    (
+        "bet-not-object",
+        "invalid type: sequence, expected an object",
+    ),
+    (
+        "limits-not-object",
+        "invalid type: sequence, expected an object",
+    ),
+    ("pick-not-string", "invalid type: map, expected a string"),
+    ("payout-repeated", "duplicate field `payout`"),
+    ("wager-repeated", "duplicate field `wager`"),
+    ("payout-minus-zero", "invalid type: floating point `-0.0`"),
+    ("wager-exponent", "invalid type: floating point `10000.0`"),
+    ("wager-fraction", "invalid type: floating point `10000.0`"),
+    ("max-payout-2-64", "invalid type: floating point"),
+    ("spec-2-16", "invalid value: integer `65536`, expected u16"),
+    ("spec-negative", "invalid value: integer `-1`, expected u16"),
+    ("spec-string", "invalid type: string \"1\", expected u16"),
+];
+
 #[test]
 fn vectors_are_for_this_spec_version() {
     assert_eq!(vectors()["spec"], u64::from(SPEC_VERSION));
@@ -113,13 +154,7 @@ fn invalid_coinflip_records_fail_with_the_expected_error() {
         let record = parse::<CoinflipRecord>(&case["record"]);
 
         if expected == "Parse" {
-            let reason = PARSE_FAILURES
-                .iter()
-                .find(|(vector, _)| *vector == name)
-                .map_or_else(
-                    || panic!("{name}: add its reason to PARSE_FAILURES"),
-                    |(_, reason)| *reason,
-                );
+            let reason = reason(PARSE_FAILURES, name);
             let message = record.expect_err(name).to_string();
             assert!(message.contains(reason), "{name}: {message}");
             parse_failures += 1;
@@ -138,6 +173,28 @@ fn invalid_coinflip_records_fail_with_the_expected_error() {
         parse_failures,
         PARSE_FAILURES.len(),
         "a PARSE_FAILURES entry matches no vector"
+    );
+}
+
+#[test]
+fn invalid_json_records_fail_to_parse() {
+    let cases = cases("invalid_json");
+    for case in &cases {
+        let name = name(case);
+        assert_eq!(case["error"], "Parse", "{name}");
+        let text = case["json"].as_str().unwrap();
+        let message = serde_json::from_str::<CoinflipRecord>(text)
+            .expect_err(name)
+            .to_string();
+        assert!(
+            message.contains(reason(JSON_FAILURES, name)),
+            "{name}: {message}"
+        );
+    }
+    assert_eq!(
+        cases.len(),
+        JSON_FAILURES.len(),
+        "a JSON_FAILURES entry matches no vector"
     );
 }
 

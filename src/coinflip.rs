@@ -12,6 +12,8 @@ use core::num::NonZeroU8;
 
 use crate::SPEC_VERSION;
 use crate::bet::{Bet, BetRejected, Limits};
+#[cfg(feature = "serde")]
+use crate::de::Object;
 use crate::error::{BetError, VerifyError};
 use crate::fairness::{ClientSeed, Commitment, Game, RevealedSeed, ServerSeed};
 use crate::money::{Amount, Odds};
@@ -33,10 +35,12 @@ const SIDES: NonZeroU8 = match NonZeroU8::new(2) {
 };
 
 /// A side of the coin.
+///
+/// With the `serde` feature it is the string `"heads"` or `"tails"`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(
     feature = "serde",
-    derive(serde::Serialize, serde::Deserialize),
+    derive(serde::Serialize),
     serde(rename_all = "lowercase")
 )]
 pub enum Side {
@@ -55,15 +59,35 @@ impl fmt::Display for Side {
     }
 }
 
+/// Only the strings: serde's derived impl would also read a side from
+/// `{"heads": null}`.
+#[cfg(feature = "serde")]
+impl<'de> serde::Deserialize<'de> for Side {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let side = String::deserialize(deserializer)?;
+        match side.as_str() {
+            "heads" => Ok(Self::Heads),
+            "tails" => Ok(Self::Tails),
+            other => Err(serde::de::Error::unknown_variant(
+                other,
+                &["heads", "tails"],
+            )),
+        }
+    }
+}
+
 /// The finished game: everything needed to verify it.
 ///
 /// With the `serde` feature it uses the JSON format of `docs/FAIRNESS.md`
-/// §9.1, and a record that breaks an invariant fails to deserialize.
+/// §9.1, and a record that is not valid under §9.1 fails to deserialize.
+/// Deserialize it from the JSON text (`serde_json::from_str`, `from_slice` or
+/// `from_reader`), not from a `serde_json::Value`: a `Value` keeps only the
+/// last of a repeated member name, so the record could not reject it.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[cfg_attr(
     feature = "serde",
     derive(serde::Serialize, serde::Deserialize),
-    serde(deny_unknown_fields)
+    serde(from = "Object<RecordFields>")
 )]
 pub struct CoinflipRecord {
     /// The version of `docs/FAIRNESS.md` the game follows.
@@ -87,6 +111,44 @@ impl CoinflipRecord {
     #[must_use]
     pub fn won(&self) -> bool {
         self.pick == self.outcome
+    }
+}
+
+/// The fields of [`CoinflipRecord`], as read from an object.
+#[cfg(feature = "serde")]
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RecordFields {
+    spec: u16,
+    bet: Bet,
+    limits: Limits,
+    pick: Side,
+    outcome: Side,
+    payout: Amount,
+    server_seed: RevealedSeed,
+}
+
+#[cfg(feature = "serde")]
+impl From<Object<RecordFields>> for CoinflipRecord {
+    fn from(Object(fields): Object<RecordFields>) -> Self {
+        let RecordFields {
+            spec,
+            bet,
+            limits,
+            pick,
+            outcome,
+            payout,
+            server_seed,
+        } = fields;
+        Self {
+            spec,
+            bet,
+            limits,
+            pick,
+            outcome,
+            payout,
+            server_seed,
+        }
     }
 }
 

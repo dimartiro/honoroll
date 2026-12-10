@@ -42,8 +42,9 @@ printf '%s' 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f | x
 
 ## 3. Client seed
 
-* A client seed is a string matching `^[A-Za-z0-9_-]{1,64}$` (ASCII letters,
-  digits, `_` and `-`; 1 to 64 characters).
+* A client seed is a string of 1 to 64 characters, each an ASCII letter, a
+  digit, `_` or `-`: the **entire** string matches `[A-Za-z0-9_-]{1,64}`, with
+  nothing before or after it (not even a trailing newline).
 * The player's client SHOULD generate a fresh random client seed for every game
   (e.g. 16+ characters of base64url), **after** receiving the commitment. A
   client seed known to the server before it commits would allow it to search
@@ -145,8 +146,7 @@ on heads pays `19800`; on tails it pays `0`.
 | `payout` | integer | Total returned to the player (0 on a loss) |
 | `server_seed` | hex string | The revealed 32-byte server seed (64 lowercase hex characters) |
 
-JSON encoding: amounts are JSON integers; `commitment` and `server_seed` are 64
-lowercase hex characters. Example (vector #1):
+Example (vector #1):
 
 ```json
 {
@@ -164,9 +164,24 @@ lowercase hex characters. Example (vector #1):
 }
 ```
 
-A record whose `limits` violate `1 ≤ min_wager ≤ max_wager ≤ max_payout`, whose
-client seed violates §3, or whose hex fields are malformed, is **not a valid
-record** and MUST be rejected when it is parsed.
+JSON format. A record is valid only if all of the following hold; otherwise
+it is **not a valid record** and MUST be rejected when it is parsed, before any
+verification step. The same rules apply to the bet and pick the player sent.
+
+* The record, `bet` and `limits` are JSON **objects** (not arrays) with exactly
+  the fields listed: none missing, none added, and no member name repeated.
+* Integers are written as `0` or as a digit `1`–`9` followed by digits: no sign
+  (not even `-0`), no fraction and no exponent. `spec` is in `[0, 2^16)`; the
+  amounts (`wager`, `min_wager`, `max_wager`, `max_payout`, `payout`) are in
+  `[0, 2^64)`.
+* `pick` and `outcome` are the strings `"heads"` or `"tails"`.
+* `commitment` and `server_seed` are 64 lowercase hex characters; `client_seed`
+  follows §3.
+* `limits` satisfy `1 ≤ min_wager ≤ max_wager ≤ max_payout`.
+
+Amounts can exceed `2^53`, so a verifier in a language whose JSON numbers are
+doubles (JavaScript's `JSON.parse`) MUST read them as exact integers (for
+example as `BigInt`).
 
 ### 9.2 Coinflip verification
 
@@ -191,9 +206,14 @@ the first failure is the result:
 
 ## 10. Versioning
 
-Any change to seed handling, byte derivation, sampling, mapping or pricing
-requires a new `spec` value. Records are kept forever, so a verifier dispatches
-on `spec`; the v1 rules and vectors are frozen.
+Any change to seed handling, byte derivation, sampling, mapping, pricing or the
+record format requires a new `spec` value; the v1 rules and vectors are frozen.
+
+Records are kept forever. A verifier that supports several versions reads
+`spec` first and then parses the record with that version's format. A v1-only
+verifier parses with §9.1, so a record in another version's format fails to
+parse; a record that parses but has `spec ≠ 1` fails step 1 with
+`UnsupportedSpec`.
 
 ## 11. Deliberate differences from common practice (Stake and others)
 
