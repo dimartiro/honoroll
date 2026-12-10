@@ -838,6 +838,76 @@ def build_coinflip_invalid():
     # --- Parse: sides --------------------------------------------------------
     cases.append(invalid_case("pick-capitalized", tampered(v1, pick="Heads"), "Parse"))
 
+    # --- Order of the checks (section 9.2) ---------------------------------
+    # One fault per check, in spec order. Each acts on (record, sent bet,
+    # sent pick) and, alone, fails exactly its own check. With two faults the
+    # earlier check must be reported. Any implementation that runs the seven
+    # checks in another order inverts at least one pair of consecutive checks,
+    # so the six consecutive pairs catch every reordering.
+    def other_side(side):
+        return TAILS if side == HEADS else HEADS
+
+    faults = [
+        ("spec", "UnsupportedSpec", lambda r, b, p: (tampered(r, spec=2), b, p)),
+        ("bet", "BetMismatch", lambda r, b, p: (r, dict(b, wager=b["wager"] + 1), p)),
+        ("pick", "PickMismatch", lambda r, b, p: (r, b, other_side(p))),
+        (
+            "commitment",
+            "CommitmentMismatch",
+            lambda r, b, p: (tampered(r, server_seed=flipped.hex()), b, p),
+        ),
+        (
+            "invalid-bet",
+            "InvalidBet:WagerBelowMin",
+            lambda r, b, p: (
+                tampered(r, limits=limits_obj(r["bet"]["wager"] + 1, 1000000, 100000000)),
+                b,
+                p,
+            ),
+        ),
+        (
+            "outcome",
+            "OutcomeMismatch",
+            lambda r, b, p: (tampered(r, outcome=other_side(r["outcome"])), b, p),
+        ),
+        ("payout", "PayoutMismatch", lambda r, b, p: (tampered(r, payout=r["payout"] + 1), b, p)),
+    ]
+
+    def with_faults(*chosen):
+        state = (copy.deepcopy(v1), copy.deepcopy(v1["bet"]), v1["pick"])
+        for _, _, apply in chosen:
+            state = apply(*state)
+        return state
+
+    def first_error(record, sent_bet, sent_pick):
+        try:
+            verify_coinflip(roundtrip(record), roundtrip(sent_bet), sent_pick)
+        except VerifyError as e:
+            return e.name
+        raise AssertionError("faulty record verified")
+
+    # Each fault alone fails its own check.
+    for fault in faults:
+        assert first_error(*with_faults(fault)) == fault[1], fault[0]
+
+    for earlier, later in zip(faults, faults[1:]):
+        record, sent_bet, sent_pick = with_faults(earlier, later)
+        cases.append(
+            invalid_case(
+                "order-%s-before-%s" % (earlier[0], later[0]),
+                record,
+                earlier[1],
+                sent_bet=sent_bet,
+                sent_pick=sent_pick,
+            )
+        )
+    record, sent_bet, sent_pick = with_faults(*faults)
+    cases.append(
+        invalid_case(
+            "order-all-faults", record, "UnsupportedSpec", sent_bet=sent_bet, sent_pick=sent_pick
+        )
+    )
+
     names = [c["name"] for c in cases]
     assert len(names) == len(set(names)), "duplicate invalid vector names"
     return cases

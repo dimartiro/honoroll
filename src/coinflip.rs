@@ -322,7 +322,7 @@ mod tests {
     }
 
     #[test]
-    fn verify_reports_the_first_failing_check() {
+    fn verify_reports_each_failing_check() {
         let (record, bet) = example(Side::Heads);
         let check = |record: &CoinflipRecord, bet: &Bet, pick| verify(record, bet, pick);
 
@@ -377,6 +377,66 @@ mod tests {
                 Err(VerifyError::PayoutMismatch)
             );
         }
+    }
+
+    #[test]
+    fn verify_reports_the_first_failure_in_spec_order() {
+        // One fault per check, in the order of the spec. Each alone fails its
+        // own check; with two faults the earlier check must be reported. Any
+        // other order inverts some pair of consecutive checks, so testing the
+        // consecutive pairs catches every reordering.
+        type Game = (CoinflipRecord, Bet, Side);
+        type Fault<'a> = &'a dyn Fn(&mut Game);
+        let other = |side| match side {
+            Side::Heads => Side::Tails,
+            Side::Tails => Side::Heads,
+        };
+        let faults: [(VerifyError, Fault); 7] = [
+            (VerifyError::UnsupportedSpec(2), &|(r, _, _)| r.spec = 2),
+            (VerifyError::BetMismatch, &|(_, b, _)| {
+                b.wager = Amount::new(b.wager.get() + 1);
+            }),
+            (VerifyError::PickMismatch, &|(_, _, p)| *p = other(*p)),
+            (VerifyError::CommitmentMismatch, &|(r, _, _)| {
+                let mut bytes = *r.server_seed.as_bytes();
+                bytes[0] ^= 1;
+                r.server_seed = RevealedSeed::from_bytes(bytes);
+            }),
+            (
+                VerifyError::InvalidBet(BetError::WagerBelowMin),
+                &|(r, _, _)| {
+                    let min = Amount::new(r.bet.wager.get() + 1);
+                    r.limits =
+                        Limits::new(min, r.limits.max_wager(), r.limits.max_payout()).unwrap();
+                },
+            ),
+            (VerifyError::OutcomeMismatch, &|(r, _, _)| {
+                r.outcome = other(r.outcome);
+            }),
+            (VerifyError::PayoutMismatch, &|(r, _, _)| {
+                r.payout = Amount::new(r.payout.get() + 1);
+            }),
+        ];
+        let (record, bet) = example(Side::Heads);
+        let with = |chosen: &[Fault]| {
+            let mut game = (record.clone(), bet.clone(), Side::Heads);
+            chosen.iter().for_each(|fault| fault(&mut game));
+            verify(&game.0, &game.1, game.2)
+        };
+
+        for (error, fault) in &faults {
+            assert_eq!(with(&[*fault]), Err(*error));
+        }
+        for pair in faults.windows(2) {
+            assert_eq!(
+                with(&[pair[0].1, pair[1].1]),
+                Err(pair[0].0),
+                "{:?} first",
+                pair[0].0
+            );
+        }
+        let all: Vec<_> = faults.iter().map(|(_, fault)| *fault).collect();
+        assert_eq!(with(&all), Err(VerifyError::UnsupportedSpec(2)));
     }
 
     #[test]

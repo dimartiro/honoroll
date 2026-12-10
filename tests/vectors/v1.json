@@ -1320,6 +1320,195 @@
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
         },
         "error": "Parse"
+      },
+      {
+        "name": "order-spec-before-bet",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10001
+        },
+        "sent_pick": "heads",
+        "record": {
+          "spec": 2,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 1,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "heads",
+          "payout": 19800,
+          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "UnsupportedSpec"
+      },
+      {
+        "name": "order-bet-before-pick",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10001
+        },
+        "sent_pick": "tails",
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 1,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "heads",
+          "payout": 19800,
+          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "BetMismatch"
+      },
+      {
+        "name": "order-pick-before-commitment",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10000
+        },
+        "sent_pick": "tails",
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 1,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "heads",
+          "payout": 19800,
+          "server_seed": "080102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "PickMismatch"
+      },
+      {
+        "name": "order-commitment-before-invalid-bet",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10000
+        },
+        "sent_pick": "heads",
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 10001,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "heads",
+          "payout": 19800,
+          "server_seed": "080102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "CommitmentMismatch"
+      },
+      {
+        "name": "order-invalid-bet-before-outcome",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10000
+        },
+        "sent_pick": "heads",
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 10001,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "tails",
+          "payout": 19800,
+          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "InvalidBet:WagerBelowMin"
+      },
+      {
+        "name": "order-outcome-before-payout",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10000
+        },
+        "sent_pick": "heads",
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 1,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "tails",
+          "payout": 19801,
+          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "OutcomeMismatch"
+      },
+      {
+        "name": "order-all-faults",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10001
+        },
+        "sent_pick": "tails",
+        "record": {
+          "spec": 2,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 10001,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "pick": "heads",
+          "outcome": "tails",
+          "payout": 19801,
+          "server_seed": "080102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "UnsupportedSpec"
       }
     ]
   }
