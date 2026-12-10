@@ -21,7 +21,10 @@ const LEN: usize = 32;
 /// it in the record of the finished game. To make misuse hard, a `ServerSeed`
 /// cannot be cloned or copied, has no accessor for its bytes, and its `Debug`
 /// output shows only the commitment. Playing a game and revealing both take
-/// it by value, so one seed serves exactly one game, or is revealed unused.
+/// it by value, so one `ServerSeed` value serves exactly one game, or is
+/// revealed unused. The type cannot track copies of its bytes: a caller that
+/// uses [`from_secret_bytes`](Self::from_secret_bytes) must keep them
+/// single-use itself.
 ///
 /// ```compile_fail,E0599
 /// use honoroll_games::ServerSeed;
@@ -62,7 +65,8 @@ impl ServerSeed {
     ///
     /// For a service that draws the bytes from its own CSPRNG and keeps them
     /// (encrypted) so it can recover open games, and for tests. The bytes MUST
-    /// come from a CSPRNG and MUST NOT be used for more than one game.
+    /// come from a CSPRNG, MUST NOT be used for more than one game, and MUST
+    /// NOT be bytes that have already been revealed.
     #[must_use]
     pub fn from_secret_bytes(bytes: [u8; LEN]) -> Self {
         Self {
@@ -79,7 +83,7 @@ impl ServerSeed {
 
     /// Reveals the seed. The games call this when they finish; a service can
     /// also call it to retire a commitment that was never used. It consumes
-    /// the seed, so a revealed seed can never be used for a game.
+    /// the seed, so this value can no longer be used for a game.
     #[must_use]
     pub fn reveal(self) -> RevealedSeed {
         RevealedSeed(self.bytes)
@@ -337,9 +341,10 @@ impl ByteSource for ByteStream<'_> {
                 self.step,
                 self.next_counter,
             );
-            // A step only needs a second block if all 32 bytes of the first
-            // are rejected (probability below 5e-24), so 2^32 blocks are never
-            // reached; wrapping keeps this free of a panic path.
+            // A new block is needed only when all 32 bytes of the previous one
+            // are rejected: at most (127/256)^32 < 2e-10 per block (n = 129,
+            // the worst case), so 2^32 blocks are never reached; wrapping
+            // keeps this free of a panic path.
             self.next_counter = self.next_counter.wrapping_add(1);
             self.position = 0;
         }

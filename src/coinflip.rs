@@ -93,8 +93,9 @@ impl CoinflipRecord {
 /// The side drawn for a seed pair: `uniform_below(2)` on the stream of
 /// `("coinflip", step 0)`, `0` is heads.
 ///
-/// Only a revealed seed can be used, and revealing consumes the seed, so the
-/// side of a seed that can still be played is never computed by this crate.
+/// Only a revealed seed can be used, and revealing consumes the
+/// [`ServerSeed`], so the side of a `ServerSeed` value cannot be computed
+/// while it can still be played.
 ///
 /// ```compile_fail,E0308
 /// use honoroll_games::{ClientSeed, ServerSeed, coinflip};
@@ -110,7 +111,8 @@ pub fn outcome(server_seed: &RevealedSeed, client_seed: &ClientSeed) -> Side {
     }
 }
 
-/// Plays one coinflip: validates the bet, reveals the seed and settles.
+/// Plays one coinflip: validates the bet, reveals the seed and computes the
+/// payout.
 ///
 /// # Errors
 ///

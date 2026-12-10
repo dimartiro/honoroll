@@ -8,7 +8,7 @@ why. The normative rules are in [`FAIRNESS.md`](FAIRNESS.md).
 | # | Question | Decision | Why |
 |---|---|---|---|
 | R1 | The single-step game is titled "Dice", but its rules say "The player wagers an amount and picks Heads or Tails". | Implement **Coinflip**. | It is the only reading consistent with the rules, and with the assignment's title, "Provably Coinflip & HiLo". |
-| R2 | How the house edge applies. | Multiplier `m = (1 − edge) / p`. Coinflip: `0.99 / 0.5 = 1.98`. | Every bet then returns exactly `1 − edge` of the wager on average, which is the industry convention. |
+| R2 | How the house edge applies. | Multiplier `m = (1 − edge) / p`. Coinflip: `0.99 / 0.5 = 1.98`. | Before rounding, every bet then returns exactly `1 − edge` of the wager on average, which is the industry convention. |
 | R3 | What "payout" means. | The total returned to the player, stake included. A loss pays `0`. | One number to settle, with no "net win" ambiguity. |
 | R4 | Rounding. | Integers in minor units, fixed-point multipliers (8 decimals). Every rounding is **down**. | Exact and reproducible on any platform. Never rounds in the player's favour, so the house edge is a floor. |
 | R5 | Bet limits. | `Limits { min_wager, max_wager, max_payout }`, with `1 ≤ min_wager ≤ max_wager ≤ max_payout`, set by the caller and stored in every record. | They are house policy, not game rules. Storing them makes a record verifiable on its own. |

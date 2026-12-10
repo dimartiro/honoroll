@@ -184,9 +184,9 @@ the first failure is the result:
 
 ### 9.3 What verification cannot prove
 
-* That the commitment in the record is the one the player was shown — the
-  player's client compares it with its own copy (step 2 does this when the
-  client passes the bet it sent).
+* From the record alone, that its commitment is the one the player was shown.
+  This is why verification takes the bet the player sent, which carries the
+  commitment the player saw (step 2).
 * That the server never refused to serve the player (see `DESIGN.md`).
 
 ## 10. Versioning

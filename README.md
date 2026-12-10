@@ -29,13 +29,14 @@ let bet = Bet {
 };
 
 // Server: validate the bet, flip and reveal the seed in the record.
+// A rejected bet returns `BetRejected`, which hands the seed back unused.
 let limits = Limits::new(Amount::new(10_000), Amount::new(1_000_000), Amount::new(10_000_000))?;
 let record = coinflip::play(seed, bet.clone(), Side::Heads, limits)?;
 assert!(record.payout == Amount::ZERO || record.payout == Amount::new(19_800));
 
 // Player: check the game against what they sent.
 coinflip::verify(&record, &bet, Side::Heads)?;
-# Ok::<(), Box<dyn std::error::Error>>(())
+Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
 ## Rules
@@ -49,6 +50,8 @@ and the house edge 1%, so the multiplier is `(1 − 0.01) / (1/2) = 1.98`.
   not exceed `max_payout`. The bet must also echo the current commitment.
 - All amounts are integers in minor units. Every rounding is down, never in the
   player's favour.
+- In the API, `coinflip::ODDS` gives the win probability (`win_probability()`)
+  and the multiplier (`multiplier()`), derived from `coinflip::HOUSE_EDGE_BPS`.
 
 ## How fairness works
 
@@ -70,15 +73,23 @@ is [`docs/FAIRNESS.md`](docs/FAIRNESS.md).
 In Rust: `coinflip::verify(&record, &sent_bet, sent_pick)`. It returns the
 first failing check as a `VerifyError`.
 
-By hand, with the record's `server_seed` and `client_seed`:
+By hand, with the record's `server_seed` and `client_seed` (here, the example
+of the specification):
 
 ```sh
+SERVER_SEED=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+CLIENT_SEED=player-seed
+
 # 1. The revealed seed hashes to the commitment you were shown.
 printf '%s' "$SERVER_SEED" | xxd -r -p | shasum -a 256
+# 630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd  -
 
 # 2. The first byte of this HMAC decides the side: even is heads, odd is tails.
 printf 'coinflip:%s:0:0' "$CLIENT_SEED" \
   | openssl dgst -sha256 -mac HMAC -macopt hexkey:"$SERVER_SEED"
+# 18df8b3cedd1bd8b67597e0c1f32f86ebd6602cf446f34bfce7dd76371a6079a
+# (some OpenSSL versions prefix it with "SHA2-256(stdin)= ")
+# The first byte, 0x18, is even: heads.
 ```
 
 ## Design decisions
@@ -91,10 +102,12 @@ The most important:
 - **The bet echoes the commitment**, and a rejected bet hands the seed back
   unused, so the commitment the player saw stays valid.
 - **Seeds are single-use by type:** a `ServerSeed` cannot be cloned, and both
-  playing and revealing consume it.
+  playing and revealing consume it. A service that keeps the raw seed bytes
+  must keep them single-use itself.
 - **Integer money with fixed-point multipliers**, always rounded down.
-- **Strict records:** with the `serde` feature, a record that breaks an
-  invariant fails to parse before it is verified.
+- **Strict parsing:** with the `serde` feature, a malformed record (missing or
+  unknown fields, bad hex or client seed, invalid limits, non-integer amounts)
+  fails to parse; `verify` then checks the game itself.
 
 ## Crate layout
 
@@ -106,7 +119,8 @@ The most important:
 | `coinflip` | Rules, `play`, `CoinflipRecord` and `verify`. |
 
 Feature `serde`: (de)serialization of bets and records in the JSON format of
-the specification. Deserialization checks every invariant.
+the specification. Deserialization rejects malformed records; `verify` checks
+the rest.
 
 ## Testing
 
@@ -124,5 +138,5 @@ cargo test --all-features
 ## Out of scope
 
 Per the assignment: persistent storage, an HTTP server, a CLI, bet settlement
-and balance management, and user authentication. Bet validation checks the
-house limits, not whether the player can afford the bet.
+and balance management, and user authentication and authorization. Bet
+validation checks the house limits, not whether the player can afford the bet.
