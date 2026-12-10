@@ -1766,7 +1766,7 @@
         }
       },
       {
-        "name": "tie-loses",
+        "name": "lower-tie-loses",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
           "client_seed": "player-seed",
@@ -1799,6 +1799,69 @@
             "higher",
             "lower",
             "lower"
+          ],
+          "payout": 0,
+          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      {
+        "name": "higher-tie-loses",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10000
+        },
+        "sent_actions": [
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "skip",
+          "higher"
+        ],
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 1,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "cards": [
+            "AD",
+            "KD",
+            "QH",
+            "QH",
+            "8D",
+            "9S",
+            "3C",
+            "AH",
+            "TC",
+            "2D",
+            "8C",
+            "8C"
+          ],
+          "actions": [
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "skip",
+            "higher"
           ],
           "payout": 0,
           "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"

@@ -769,6 +769,11 @@ def self_check():
     for action in ACTIONS:
         assert _rejected(r, action) == "RoundOver"
     r = HiLoRound(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, 100000000)
+    for _ in range(10):
+        r.act(SKIP)
+    r.act(HIGHER)  # 8C -> 8C: a tie on higher loses too
+    assert r.cards[-2:] == ["8C", "8C"] and r.status == LOST and r.payout() == 0
+    r = HiLoRound(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, 100000000)
     for _ in range(MAX_SKIPS):
         r.act(SKIP)
     assert _rejected(r, SKIP) == "SkipLimitReached" and len(r.cards) == 53
@@ -1525,7 +1530,14 @@ def build_hilo_valid():
         EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, (HIGHER, LOWER, LOWER)
     )
     assert tie["cards"] == ["AD", "KD", "QH", "QH"] and tie["payout"] == 0
-    cases.append(hilo_valid_case("tie-loses", tie))
+    cases.append(hilo_valid_case("lower-tie-loses", tie))
+
+    # Higher on 8C, card 10, draws another 8C: a tie on higher loses too.
+    rec = hilo_record(
+        EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, (SKIP,) * 10 + (HIGHER,)
+    )
+    assert rec["cards"][-2:] == ["8C", "8C"] and rec["payout"] == 0
+    cases.append(hilo_valid_case("higher-tie-loses", rec))
 
     # Cashing out before any win returns the wager.
     rec = hilo_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, (CASH_OUT,))

@@ -792,7 +792,7 @@ mod tests {
     }
 
     #[test]
-    fn a_tie_loses() {
+    fn ties_lose() {
         let mut round = example_round(10_000, standard_limits());
         play(&mut round, &[HIGHER, LOWER]);
         assert_eq!(round.current_card().to_string(), "QH");
@@ -813,6 +813,18 @@ mod tests {
             verify(&record, &record.bet, &[HIGHER, LOWER, LOWER]),
             Ok(())
         );
+
+        // Higher on 8C, card 10 of the example, draws another 8C.
+        let mut round = example_round(10_000, standard_limits());
+        play(&mut round, &[Action::Skip; 10]);
+        assert_eq!(round.current_card().to_string(), "8C");
+        assert_eq!(
+            round.act(HIGHER),
+            Ok(Step::Lost {
+                card: "8C".parse().unwrap()
+            })
+        );
+        assert_eq!(round.payout(), Some(Amount::ZERO));
     }
 
     #[test]
