@@ -1,11 +1,4 @@
-//! Provably fair casino games: rules, payouts, commit-reveal fairness and
-//! verification.
-//!
-//! The normative fairness specification is `docs/FAIRNESS.md`.
-//!
-//! Feature `serde`: (de)serialization of bets and records in the JSON format
-//! of the specification. Deserialization validates every invariant, so a
-//! parsed record is well-formed before it is verified.
+#![doc = include_str!("../README.md")]
 
 mod bet;
 pub mod coinflip;
