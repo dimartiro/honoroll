@@ -64,7 +64,7 @@ pub enum BetError {
     PayoutCapExceeded,
 }
 
-/// Why a finished game's record does not verify (`docs/FAIRNESS.md` §9).
+/// Why a finished game's record does not verify (`docs/FAIRNESS.md` §10).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Error)]
 pub enum VerifyError {
     /// The record follows a specification version this crate does not know.

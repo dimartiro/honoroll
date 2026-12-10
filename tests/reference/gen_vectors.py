@@ -11,7 +11,7 @@ Python 3 standard library, and prints the vectors to stdout:
 Before anything is printed, every valid vector is verified with the verifier
 below and every invalid vector must fail with exactly its expected error, so a
 wrong expectation makes the generator crash instead of emitting a bad vector.
-Every vector is checked as JSON text, parsed under the rules of section 9.1.
+Every vector is checked as JSON text, parsed under the rules of section 10.1.
 
 Coinflip vector groups:
   valid         records that verify against the bet and pick that were sent;
@@ -24,7 +24,7 @@ Error names used in the vectors:
   UnsupportedSpec, BetMismatch, PickMismatch, CommitmentMismatch,
   InvalidBet:<WagerBelowMin|WagerAboveMax|PayoutCapExceeded>,
   OutcomeMismatch, PayoutMismatch, and Parse for records that are not valid
-  records at all (section 9.1) and must be rejected when parsed.
+  records at all (section 10.1) and must be rejected when parsed.
 """
 
 import copy
@@ -56,7 +56,7 @@ class VerifyError(Exception):
 
 
 class ParseError(VerifyError):
-    """The input is not a valid record (section 9.1)."""
+    """The input is not a valid record (section 10.1)."""
 
     def __init__(self, detail):
         super().__init__("Parse", detail)
@@ -196,7 +196,7 @@ def validate_coinflip_bet(bet, limits, server_seed):
 
 
 # ---------------------------------------------------------------------------
-# Section 9.1: record parsing (strict)
+# Section 10.1 and 10.2: record parsing (strict)
 # ---------------------------------------------------------------------------
 
 _HEX32 = re.compile(r"[0-9a-f]{64}")
@@ -303,7 +303,7 @@ def _not_json(literal):
 
 
 def load_json(text):
-    """JSON text, with the number and member-name rules of section 9.1."""
+    """JSON text, with the number and member-name rules of section 10.1."""
     try:
         return json.loads(
             text,
@@ -317,7 +317,7 @@ def load_json(text):
 
 
 # ---------------------------------------------------------------------------
-# Section 9.2: Coinflip verification
+# Section 10.3: Coinflip verification
 # ---------------------------------------------------------------------------
 
 
@@ -325,7 +325,7 @@ def verify_coinflip(record_json, sent_bet, sent_pick):
     """Returns None if the record verifies, else raises VerifyError.
 
     Takes parsed JSON values; the record, and the bet and pick the player sent,
-    must all be valid (section 9.1)."""
+    must all be valid (section 10.1)."""
     record = parse_coinflip_record(record_json)
     sent_bet = parse_bet(sent_bet, "sent_bet")
     sent_pick = _side(sent_pick, "sent_pick")
@@ -368,7 +368,7 @@ EXAMPLE_SEED = bytes(range(32))
 ZERO_SEED = bytes(32)
 EXAMPLE_CLIENT_SEED = "player-seed"
 
-# Section 9.1, "Example (vector #1)", copied verbatim.
+# Section 10.2, "Example (vector #1)", copied verbatim.
 SPEC_EXAMPLE_RECORD = """
 {
   "spec": 1,
@@ -459,7 +459,7 @@ def self_check():
     assert coinflip_payout(10000, HEADS, HEADS) == 19800
     assert coinflip_payout(10000, HEADS, TAILS) == 0
 
-    # Section 9.1: JSON text rules.
+    # Section 10.1: JSON text rules.
     assert load_json('{"a": 0, "b": [18446744073709551615]}') == {"a": 0, "b": [U64 - 1]}
     for bad in ('{"a": 1, "a": 1}', "-0", "-1", "1e4", "1.0", "NaN", "-Infinity", "{", ""):
         try:
@@ -655,7 +655,7 @@ def build_coinflip_valid():
         assert record["payout"] == expected_payout, (name, record["payout"])
         cases.append(valid_case(name, record))
 
-    # Vector #1, exactly the example of section 9.1.
+    # Vector #1, exactly the example of section 10.2.
     v1 = coinflip_record(EXAMPLE_SEED, EXAMPLE_CLIENT_SEED, 10000, STANDARD_LIMITS, HEADS)
     expected = json.loads(SPEC_EXAMPLE_RECORD)
     assert v1 == expected
@@ -912,7 +912,7 @@ def build_coinflip_invalid():
     # --- Parse: sides --------------------------------------------------------
     cases.append(invalid_case("pick-capitalized", tampered(v1, pick="Heads"), "Parse"))
 
-    # --- Order of the checks (section 9.2) ---------------------------------
+    # --- Order of the checks (section 10.3) ---------------------------------
     # One fault per check, in spec order. Each acts on (record, sent bet,
     # sent pick) and, alone, fails exactly its own check. With two faults the
     # earlier check must be reported. Any implementation that runs the seven

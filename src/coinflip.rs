@@ -1,4 +1,4 @@
-//! Coinflip: the single-step game (`docs/FAIRNESS.md` §8 and §9).
+//! Coinflip: the single-step game (`docs/FAIRNESS.md` §8 and §10).
 //!
 //! The assignment titles this game "Dice", but its rules are heads or tails;
 //! it is implemented as the coinflip the rules describe.
@@ -79,7 +79,7 @@ impl<'de> serde::Deserialize<'de> for Side {
 /// The finished game: everything needed to verify it.
 ///
 /// With the `serde` feature it uses the JSON format of `docs/FAIRNESS.md`
-/// §9.1, and a record that is not valid under §9.1 fails to deserialize.
+/// §10.2, and a record that is not valid under §10.1 fails to deserialize.
 /// Deserialize it from the JSON text (`serde_json::from_str`, `from_slice` or
 /// `from_reader`), not from a `serde_json::Value`: a `Value` keeps only the
 /// last of a repeated member name, so the record could not reject it.
@@ -208,7 +208,7 @@ pub fn play(
 }
 
 /// Verifies a finished coinflip against the bet and pick the player sent
-/// (`docs/FAIRNESS.md` §9.2). Checks run in the order of the spec; the first
+/// (`docs/FAIRNESS.md` §10.3). Checks run in the order of the spec; the first
 /// failure is returned.
 ///
 /// # Errors
@@ -281,7 +281,7 @@ mod tests {
         }
     }
 
-    /// The example of `docs/FAIRNESS.md` §8 and §9.1, played with `pick`.
+    /// The example of `docs/FAIRNESS.md` §8 and §10.2, played with `pick`.
     fn example(pick: Side) -> (CoinflipRecord, Bet) {
         let seed = ServerSeed::from_secret_bytes(example_bytes());
         let bet = bet_for(&seed, "player-seed", 10_000);

@@ -106,7 +106,7 @@ The most important:
   must keep them single-use itself.
 - **Integer money with fixed-point multipliers**, always rounded down.
 - **Strict parsing:** with the `serde` feature, a record that breaks the JSON
-  format of `docs/FAIRNESS.md` §9.1 fails to parse: an array instead of an
+  format of `docs/FAIRNESS.md` §10.1 fails to parse: an array instead of an
   object, missing, unknown or repeated fields, bad hex or client seed, invalid
   limits, or numbers that are not unsigned integers in range. `verify` then
   checks the game itself. Parse records from their JSON text, not from a
