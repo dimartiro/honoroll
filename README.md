@@ -5,6 +5,13 @@ payouts, commit-reveal fairness and verification of finished games. Players
 don't have to trust the server: every finished game carries what is needed to
 recompute it.
 
+The repository holds both parts of the assignment:
+
+- this crate, specified in [`docs/FAIRNESS.md`](docs/FAIRNESS.md), with its
+  decisions in [`docs/DECISIONS.md`](docs/DECISIONS.md);
+- the design of the casino backend around it, a ROFL app settling through
+  Privana: [`docs/DESIGN.md`](docs/DESIGN.md).
+
 **Status:** Coinflip and HiLo are complete.
 
 > **Note:** the assignment titles the single-step game *Dice*, but its rules
@@ -199,6 +206,7 @@ The most important:
 | `card` | `Card`, `Rank` and `Suit`, and their text form (`QH`). |
 | `coinflip` | Rules, `play`, `CoinflipRecord` and `verify`. |
 | `hilo` | Rules, `start`, the `HiLoRound` being played, `HiLoRecord` and `verify`. |
+| `error` | The error types: `BetError`, `ActionError`, `VerifyError` and those of parsing. |
 
 Bets and records (de)serialize with serde in the JSON format of the
 specification. Deserialization rejects malformed records; `verify` checks the
