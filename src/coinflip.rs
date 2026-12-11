@@ -225,8 +225,7 @@ mod tests {
 
     #[test]
     fn odds_give_1_98() {
-        assert_eq!(ODDS.win_probability(), (1, 2));
-        assert_eq!(ODDS.house_edge_bps(), 100);
+        assert_eq!(Some(ODDS), Odds::new(1, 2, 100));
         assert_eq!(ODDS.multiplier().to_string(), "1.98000000");
     }
 
@@ -240,7 +239,7 @@ mod tests {
         assert_eq!(record.bet, bet);
         assert_eq!(
             record.server_seed,
-            RevealedSeed::from_bytes(example_bytes())
+            ServerSeed::from_secret_bytes(example_bytes()).reveal()
         );
         assert_eq!(verify(&record, &bet, Side::Heads), Ok(()));
     }

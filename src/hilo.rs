@@ -350,22 +350,10 @@ impl HiLoRound {
         self.state.quote(prediction)
     }
 
-    /// The cards drawn so far, card 0 first.
-    #[must_use]
-    pub fn cards(&self) -> &[Card] {
-        &self.state.cards
-    }
-
     /// The last card drawn: the one the next prediction is about.
     #[must_use]
     pub const fn current_card(&self) -> Card {
         self.state.current
-    }
-
-    /// The accepted actions so far.
-    #[must_use]
-    pub fn actions(&self) -> &[Action] {
-        &self.state.actions
     }
 
     /// The round's multiplier: `1×` times the multiplier of each win.
@@ -379,12 +367,6 @@ impl HiLoRound {
     #[must_use]
     pub const fn cash_out_value(&self) -> Amount {
         self.state.cash_out_value
-    }
-
-    /// How many more cards the round can skip.
-    #[must_use]
-    pub const fn skips_left(&self) -> u8 {
-        MAX_SKIPS.saturating_sub(self.state.skips)
     }
 
     /// Whether the round is open, lost or cashed out.
@@ -618,7 +600,7 @@ mod tests {
 
     #[test]
     fn spec_example_cards() {
-        let seed = RevealedSeed::from_bytes(example_bytes());
+        let seed = ServerSeed::from_secret_bytes(example_bytes()).reveal();
         let client_seed = "player-seed".parse().unwrap();
         let cards: Vec<Card> = (0..16).map(|k| card(&seed, &client_seed, k)).collect();
         assert_eq!(
@@ -666,7 +648,7 @@ mod tests {
         );
         assert_eq!(round.status(), Status::Open);
         assert_eq!(round.payout(), None);
-        assert_eq!(round.skips_left(), 51);
+        assert_eq!(round.state.skips, 1);
 
         round.act(Action::CashOut).unwrap();
         assert_eq!(round.status(), Status::CashedOut);
@@ -679,7 +661,7 @@ mod tests {
         assert_eq!(record.payout, Amount::new(13_255));
         assert_eq!(
             record.server_seed,
-            RevealedSeed::from_bytes(example_bytes())
+            ServerSeed::from_secret_bytes(example_bytes()).reveal()
         );
         assert_eq!(verify(&record, &record.bet, &TRANSCRIPT_A), Ok(()));
     }
@@ -723,15 +705,15 @@ mod tests {
         play(&mut round, &[HIGHER]);
         assert_eq!(round.current_card().to_string(), "KD");
         assert_rejected(&mut round, HIGHER, ActionError::ImpossiblePrediction);
-        assert_eq!(round.actions(), [HIGHER]);
+        assert_eq!(round.state.actions, [HIGHER]);
     }
 
     #[test]
     fn skips_are_limited_to_52() {
         let mut round = example_round(10_000, standard_limits());
         play(&mut round, &[Action::Skip; 52]);
-        assert_eq!(round.cards().len(), 53);
-        assert_eq!(round.skips_left(), 0);
+        assert_eq!(round.state.cards.len(), 53);
+        assert_eq!(round.state.skips, 52);
         assert_rejected(&mut round, Action::Skip, ActionError::SkipLimitReached);
         // Predicting is still allowed.
         assert!(round.quote(Prediction::Higher).is_ok());
@@ -809,7 +791,7 @@ mod tests {
         let mut round = example_round(10_000, standard_limits());
         play(&mut round, &[HIGHER]);
         let mut round = round.into_record().unwrap_err();
-        assert_eq!(round.actions(), [HIGHER]);
+        assert_eq!(round.state.actions, [HIGHER]);
         play(&mut round, &[Action::CashOut]);
         assert!(round.into_record().is_ok());
     }

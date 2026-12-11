@@ -116,12 +116,6 @@ impl fmt::Debug for ServerSeed {
 pub struct RevealedSeed([u8; LEN]);
 
 impl RevealedSeed {
-    /// A revealed seed from its raw bytes.
-    #[must_use]
-    pub const fn from_bytes(bytes: [u8; LEN]) -> Self {
-        Self(bytes)
-    }
-
     /// The raw seed bytes.
     #[must_use]
     pub const fn as_bytes(&self) -> &[u8; LEN] {
@@ -482,7 +476,7 @@ mod tests {
     fn commitment_matches_spec_example() {
         let seed = ServerSeed::from_secret_bytes(example_bytes());
         assert_eq!(seed.commitment().to_string(), EXAMPLE_COMMITMENT_HEX);
-        let revealed = RevealedSeed::from_bytes(example_bytes());
+        let revealed = RevealedSeed(example_bytes());
         assert_eq!(revealed.to_string(), EXAMPLE_SEED_HEX);
         assert_eq!(revealed.commitment(), seed.commitment());
     }
@@ -629,7 +623,7 @@ mod tests {
     #[test]
     fn draw_matches_spec_coinflip_example() {
         // First byte of block("coinflip", 0, 0) is 0x18: even, so heads (0).
-        let revealed = RevealedSeed::from_bytes(example_bytes());
+        let revealed = RevealedSeed(example_bytes());
         let first = block(
             revealed.as_bytes(),
             Game::Coinflip,

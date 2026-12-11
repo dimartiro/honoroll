@@ -83,12 +83,6 @@ impl Odds {
         (self.wins, self.outcomes)
     }
 
-    /// The house edge in basis points.
-    #[must_use]
-    pub const fn house_edge_bps(self) -> u16 {
-        self.edge_bps
-    }
-
     /// The multiplier of a single bet at these odds, `(1 − edge) / p`,
     /// rounded down to the multiplier's precision.
     #[must_use]
@@ -123,12 +117,6 @@ impl Multiplier {
 
     /// 1×: the wager comes back unchanged.
     pub const ONE: Self = Self(Self::SCALE);
-
-    /// A multiplier of `raw / 10^8`.
-    #[must_use]
-    pub const fn from_raw(raw: u128) -> Self {
-        Self(raw)
-    }
 
     /// The fixed-point value: the multiplier times `10^8`.
     #[must_use]
@@ -198,12 +186,12 @@ mod tests {
         assert!(Odds::new(1, 2, 9_999).is_some());
         assert!(Odds::new(1, 2, 0).is_some());
         assert_eq!(coin().win_probability(), (1, 2));
-        assert_eq!(coin().house_edge_bps(), 100);
+        assert_eq!(coin().edge_bps, 100);
     }
 
     #[test]
     fn coinflip_multiplier_is_exactly_1_98() {
-        assert_eq!(coin().multiplier(), Multiplier::from_raw(198_000_000));
+        assert_eq!(coin().multiplier(), Multiplier(198_000_000));
         assert_eq!(coin().multiplier().to_string(), "1.98000000");
     }
 
@@ -239,7 +227,7 @@ mod tests {
             let (numerator, denominator) = odds.ratio();
             assert_eq!(
                 u64::from(wins) * numerator * BPS,
-                u64::from(outcomes) * denominator * (BPS - u64::from(odds.house_edge_bps())),
+                u64::from(outcomes) * denominator * (BPS - u64::from(odds.edge_bps)),
                 "{odds:?}"
             );
             let raw = odds.multiplier().raw();
@@ -314,11 +302,8 @@ mod tests {
         let max = Amount::new(u64::MAX);
         assert_eq!(Multiplier::ONE.payout(max), Some(max));
         assert_eq!(coin().multiplier().payout(max), None);
-        assert_eq!(Multiplier::from_raw(u128::MAX).payout(Amount::new(2)), None);
-        assert_eq!(
-            Multiplier::from_raw(u128::MAX).checked_compound(coin()),
-            None
-        );
+        assert_eq!(Multiplier(u128::MAX).payout(Amount::new(2)), None);
+        assert_eq!(Multiplier(u128::MAX).checked_compound(coin()), None);
     }
 
     #[test]
@@ -326,7 +311,7 @@ mod tests {
         assert_eq!(Multiplier::ONE.to_string(), "1.00000000");
         assert_eq!(hilo(6).multiplier().to_string(), "2.13416666");
         assert_eq!(hilo(1).multiplier().to_string(), "12.80500000");
-        assert_eq!(Multiplier::from_raw(5).to_string(), "0.00000005");
+        assert_eq!(Multiplier(5).to_string(), "0.00000005");
         assert_eq!(Amount::new(19_800).to_string(), "19800");
     }
 }
