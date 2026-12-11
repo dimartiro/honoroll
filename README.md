@@ -218,8 +218,6 @@ cargo test
   HiLo's card draws, valid records of both games, each verification failure
   (also two at a time, to pin the order of the checks) and records that must
   fail to parse.
-- Property tests over random seeds, wagers, limits, picks and HiLo actions,
-  against the rules written out again in the tests.
 
 ## Out of scope
 

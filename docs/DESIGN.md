@@ -287,8 +287,8 @@ keeper unlocks expired ones.
 
 ## 10. Ensuring correctness
 
-- **The crate:** vectors from an independent implementation of the
-  specification, exhaustive sampler tests and property tests.
+- **The crate:** unit tests of each rule, exhaustive sampler tests, and
+  vectors from an independent implementation of the specification.
 - **`casino-core` is pure,** so the journal stores commands and replay
   re-executes them. Property tests check I1–I5 after random command sequences,
   against a naive reference ledger.
