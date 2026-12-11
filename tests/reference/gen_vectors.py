@@ -1449,6 +1449,12 @@ def build_hilo_invalid():
     sent = list(TRANSCRIPT_A)
     sent[3] = HIGHER
     cases.append(hilo_invalid_case("sent-action-differs", a, "ActionMismatch", sent_actions=sent))
+    # Only a prefix of the record's actions: comparing them pairwise is not enough.
+    cases.append(
+        hilo_invalid_case(
+            "sent-actions-shorter", a, "ActionMismatch", sent_actions=TRANSCRIPT_A[:-1]
+        )
+    )
 
     # --- Bet validation against record.limits -------------------------------
     for name, limits, error in (

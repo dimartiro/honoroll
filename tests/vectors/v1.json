@@ -2710,6 +2710,50 @@
         "error": "ActionMismatch"
       },
       {
+        "name": "sent-actions-shorter",
+        "sent_bet": {
+          "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "client_seed": "player-seed",
+          "wager": 10000
+        },
+        "sent_actions": [
+          "higher",
+          "lower",
+          "skip",
+          "lower"
+        ],
+        "record": {
+          "spec": 1,
+          "bet": {
+            "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+            "client_seed": "player-seed",
+            "wager": 10000
+          },
+          "limits": {
+            "min_wager": 1,
+            "max_wager": 1000000,
+            "max_payout": 100000000
+          },
+          "cards": [
+            "AD",
+            "KD",
+            "QH",
+            "QH",
+            "8D"
+          ],
+          "actions": [
+            "higher",
+            "lower",
+            "skip",
+            "lower",
+            "cash_out"
+          ],
+          "payout": 13255,
+          "server_seed": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "error": "ActionMismatch"
+      },
+      {
         "name": "wager-below-min",
         "sent_bet": {
           "commitment": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
