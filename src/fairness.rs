@@ -668,7 +668,7 @@ mod tests {
         #[test]
         fn commitments() {
             let cases = vectors()["commitments"].as_array().unwrap().clone();
-            assert!(!cases.is_empty());
+            assert_ne!(cases.len(), 0);
             for case in &cases {
                 let seed: RevealedSeed = str_field(case, "server_seed").parse().unwrap();
                 assert_eq!(seed.commitment().to_string(), str_field(case, "commitment"));
@@ -680,7 +680,7 @@ mod tests {
         #[test]
         fn hmac_blocks() {
             let cases = vectors()["hmac_blocks"].as_array().unwrap().clone();
-            assert!(!cases.is_empty());
+            assert_ne!(cases.len(), 0);
             for case in &cases {
                 let seed: RevealedSeed = str_field(case, "server_seed").parse().unwrap();
                 let game = match str_field(case, "game") {
